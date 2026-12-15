@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Development Catalog · Catálogo de Desarrollo Profesional</title>
+<style>
+  :root {
+    --primary: #1f5a6b;
+    --accent: #e8a33d;
+    --bg: #f6f7f4;
+    --card: #ffffff;
+    --text: #22303a;
+    --muted: #6b7780;
+    --border: #dde3e6;
+    --th: #eef4f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header { background: var(--primary); color: #fff; padding: 28px 24px 22px; }
+  .header-inner { max-width: 1200px; margin: 0 auto; }
+  .header-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
+  .summary { margin: 0; max-width: 680px; font-size: 1.02rem; opacity: .95; }
+  .lang-toggle {
+    display: inline-flex; border: 2px solid #fff; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+  }
+  .lang-toggle button {
+    background: transparent; color: #fff; border: 0; padding: 7px 16px;
+    font-weight: 600; cursor: pointer; font-size: .9rem;
+  }
+  .lang-toggle button.active { background: #fff; color: var(--primary); }
+  .intro { margin-top: 16px; max-width: 850px; }
+  .intro summary {
+    display: inline-block; cursor: pointer; list-style: none; font-size: .9rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: 5px 14px;
+  }
+  .intro summary::-webkit-details-marker { display: none; }
+  .intro summary::after { content: " +"; }
+  .intro[open] summary::after { content: " −"; }
+  .intro summary:hover { background: rgba(255,255,255,.12); }
+  .lead { margin-top: 14px; font-size: .95rem; opacity: .95; }
+  .lead p { margin: 0 0 12px; }
+  .lead p:last-child { margin-bottom: 0; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .controls input {
+    flex: 1; min-width: 220px; padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 1rem; background: #fff;
+  }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .filters button {
+    border: 1px solid var(--border); background: #fff; padding: 8px 14px;
+    border-radius: 999px; cursor: pointer; font-size: .9rem; color: var(--text);
+  }
+  .filters button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .strand { margin-bottom: 40px; }
+  .strand-head { border-left: 6px solid var(--accent); padding: 4px 0 4px 16px; margin-bottom: 18px; }
+  .strand-head h2 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
+  .strand-head p { margin: 0; color: var(--muted); max-width: 920px; font-size: .95rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04); display: flex; flex-direction: column;
+  }
+  .card.open { grid-column: 1 / -1; }
+  .code { font-size: .8rem; font-weight: 700; color: #b87a14; letter-spacing: .05em; text-transform: uppercase; }
+  .card h3 { margin: 4px 0 8px; font-size: 1.1rem; color: var(--primary); }
+  .meta { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
+  .desc { font-size: .94rem; margin: 0 0 14px; }
+  .toggle {
+    align-self: flex-start; margin-top: auto; background: var(--primary); color: #fff; border: 0;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: .9rem;
+  }
+  .details { display: none; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .card.open .details { display: block; }
+  .details h4 {
+    margin: 20px 0 10px; color: var(--primary); font-size: 1rem;
+    border-bottom: 1px solid var(--border); padding-bottom: 4px;
+  }
+  .details ul { margin: 0; padding-left: 20px; }
+  .details li { margin-bottom: 6px; font-size: .92rem; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .info-block { font-size: .92rem; }
+  .info-block strong { color: var(--primary); display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--th); color: var(--primary); }
+  .phase { margin-bottom: 12px; font-size: .92rem; }
+  .phase strong { color: var(--primary); }
+  .phase span { color: var(--muted); font-size: .85rem; }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; }
+  @media (max-width: 600px) { h1 { font-size: 1.6rem; } main { padding: 16px; } }
+
+/* Match the hub and curriculum catalog while keeping the workshop details. */
+:root { --primary:#001ae2; --accent:#1666ff; --bg:#fff; --card:#fff; --text:#171717; --muted:#535c64; --border:#dcdfe3; --th:#eef3ff; }
+body { font-family:HubHeaderInter,Inter,Arial,sans-serif; font-size:16px; }
+header { background:#dde8ff; color:#171717; padding:38px max(24px,calc((100vw - 1440px)/2 + 48px)) 48px; }
+.header-inner { max-width:1344px; margin:0 auto; }
+.pd-back { display:block; max-width:1344px; margin:0 auto 24px; color:#171717; font-size:.85rem; font-weight:700; text-transform:uppercase; text-decoration:none; }
+h1 { font-size:clamp(2.8rem,5vw,4.5rem); line-height:1.08; letter-spacing:-.035em; font-weight:600; }
+h1:after { content:""; display:block; width:60px; height:6px; margin-top:16px; background:#001ae2; border-radius:4px; }
+.summary { font-size:1.05rem; line-height:1.6; max-width:850px; }
+.lang-toggle { display:none; }
+.intro summary { color:#001ae2; border:1px solid #001ae2; background:white; }
+.intro summary:hover { background:#f3f6ff; }
+.lead { max-width:850px; font-size:1rem; line-height:1.6; }
+main { max-width:1440px; padding:40px 48px 80px; }
+.controls input { max-width:500px; border:2px solid #171717; border-radius:0; }
+.filters button { font:inherit; font-size:.9rem; }
+.filters button.active { background:#001ae2; border-color:#001ae2; }
+.strand-head { border-left:5px solid #1666ff; }
+.strand-head h2,.card h3 { color:#171717; font-weight:600; }
+.card { border-radius:6px; box-shadow:none; border-top:4px solid #1666ff; }
+.code { color:#001ae2; }
+.toggle { background:#001ae2; border-radius:999px; font-weight:600; }
+.details h4,.info-block strong,.phase strong,th { color:#171717; }
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid #001ae2; outline-offset:3px; }
+@media(max-width:900px) { header { padding:28px 24px 40px; } main { padding:32px 24px 64px; } }
+@media(max-width:400px) { .grid { grid-template-columns:minmax(0,1fr); } }
+
+
+.strand[data-strand="s1"] { --strand-accent:#ffc105; }
+.strand[data-strand="s2"] { --strand-accent:#1666ff; }
+.strand[data-strand="s3"] { --strand-accent:#00b9ae; }
+.strand[data-strand="s4"] { --strand-accent:#953eea; }
+.strand .strand-head { border-left-color:var(--strand-accent); }
+.strand .card { border-top-color:var(--strand-accent); }
+.workshop-files { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; margin:12px 0 20px; }
+.workshop-file { border:1px solid #dcdfe3; border-top:4px solid #ffc105; padding:16px; border-radius:6px; background:#fff; display:flex; flex-direction:column; gap:8px; }
+.workshop-file-kind { color:#535c64; font-size:.85rem; font-weight:600; }
+.workshop-file h5 { margin:0; font-size:1rem; line-height:1.35; color:#171717; }
+.workshop-file p { margin:0; font-size:.9rem; color:#535c64; }
+.workshop-file a,.workshop-file button { margin-top:auto; font:inherit; font-weight:600; color:#001ae2; text-decoration:underline; text-underline-offset:3px; }
+.workshop-file button { border:0; background:transparent; padding:0; text-align:left; cursor:pointer; }
+.workshop-file button:disabled { color:#535c64; cursor:wait; }
+.files-note { margin:8px 0 0; font-size:.9rem; color:#535c64; }
+
+</style>
+<link rel="stylesheet" href="../hub-header.css"></head>
+<body>
+<div class="hub-top"><div class="hub-top-inner"><a class="hub-top-brand" href="../">early childhood<br>resource hub</a><nav class="hub-top-nav" aria-label="Site navigation"><a href="../curriculum/" style="--dot:#ed1b2f">Curriculum</a><a href="../professional-development/" style="--dot:#1666ff" aria-current="page">Professional development</a><a href="../site-visits/" style="--dot:#00cfc3">Site visits</a><a href="../whitepaper/" style="--dot:#f5b900">Whitepaper</a><a href="../resources/" style="--dot:#76d84c">Resources</a></nav><div class="hub-language" role="group" aria-label="Language"><button type="button" data-hub-lang="en">English</button><button type="button" data-hub-lang="es">Español</button></div></div></div>
+
+
+<header>
+  <a class="pd-back" href="../">Back to the hub</a>
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <h1 id="pageTitle"></h1>
+        <p class="summary" id="pageSummary"></p>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btn-en" data-lang="en">English</button>
+        <button id="btn-es" data-lang="es">Español</button>
+      </div>
+    </div>
+    <details class="intro">
+      <summary id="introSummary"></summary>
+      <div class="lead" id="pageLead"></div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <input type="search" id="search" aria-label="Search professional development" />
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="catalog"></div>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+const B = (en, es) => ({ en, es });
+
+const UI = {
+  en: {
+    title: "Professional Development Catalog",
+    summary: "Professional development builds the habits, inquiry, and collaborative practice that lasting change in early learning centers depends on, organized across four strands.",
+    readMore: "Read the full introduction",
+    lead: [
+      "Professional development (PD) plays a critical role in the success of any learning center or educational institution that seeks lasting and meaningful change. Beyond the development of skills and knowledge, professional development fosters new habits-of-mind, new ways of thinking about professional practice, and a mindset open to innovation and possibilities in teaching and learning. For institutions striving to remain at the forefront of educational innovation, professional development serves as a foundation for continuous experimentation and the integration of the latest research on how children learn, emerging technologies, and evolving pedagogical practices.",
+      "It supports educators in embracing dynamic, evidence-based approaches that reflect the complexity and richness of early childhood development. Professional development also encourages a culture of inquiry, where educators are empowered to test new ideas, reflect on progress, and refine their practice collaboratively. In doing so, it ensures that the learning center remains a vibrant hub of creativity, responsiveness, and excellence in education.",
+      "Our vision for Professional Development is organized along four key strands: Community and Mindset Building; Pedagogy and Classroom Practice; Tools and Technical Training; and Curriculum Development."
+    ],
+    search: "Search workshops, tools, outcomes…",
+    all: "All strands",
+    show: "View details",
+    hide: "Hide details",
+    audience: "Target Audience",
+    authors: "Authors / Facilitators",
+    format: "Format",
+    description: "Description",
+    outcomes: "Learning Outcomes",
+    tools: "Conceptual Tools & Application",
+    toolCol: "Tool / Concept",
+    theoryCol: "Theoretical Foundation",
+    appCol: "Practical ECE Application",
+    phases: "Facilitation Sequence",
+    materials: "Materials & Digital Resources",
+    integration: "Post-Workshop Integration",
+    noResults: "No workshops match your search.",
+    footer: "Professional Development Catalog · Catálogo de Desarrollo Profesional",
+    tbd: "TBD"
+  },
+  es: {
+    title: "Catálogo de Desarrollo Profesional",
+    summary: "El desarrollo profesional construye los hábitos, la indagación y la práctica colaborativa de los que depende un cambio duradero en los centros de primera infancia, organizados en cuatro ejes.",
+    readMore: "Leer la introducción completa",
+    lead: [
+      "El desarrollo profesional (DP) desempeña un papel fundamental en el éxito de cualquier centro de aprendizaje o institución educativa que busque un cambio duradero y significativo. Más allá del desarrollo de habilidades y conocimientos, el DP fomenta nuevos hábitos mentales, nuevas formas de pensar la práctica profesional y una mentalidad abierta a la innovación y a las posibilidades de la enseñanza y el aprendizaje. Para las instituciones que aspiran a mantenerse a la vanguardia de la innovación educativa, el DP es la base de la experimentación continua y de la integración de las investigaciones más recientes sobre cómo aprenden las niñas y los niños, las tecnologías emergentes y las prácticas pedagógicas en evolución.",
+      "Acompaña a las educadoras y educadores para adoptar enfoques dinámicos y basados en evidencia que reflejan la complejidad y la riqueza del desarrollo en la primera infancia. Además, promueve una cultura de indagación en la que el equipo se siente con la confianza de probar nuevas ideas, reflexionar sobre su progreso y refinar su práctica en colaboración. Así, el centro de aprendizaje se mantiene como un espacio vibrante de creatividad, capacidad de respuesta y excelencia educativa.",
+      "Nuestra visión del desarrollo profesional se organiza en cuatro ejes clave: Construcción de comunidad y mentalidad; Pedagogía y práctica en el aula; Herramientas y formación técnica; y Desarrollo curricular."
+    ],
+    search: "Buscar talleres, herramientas, resultados…",
+    all: "Todos los ejes",
+    show: "Ver detalles",
+    hide: "Ocultar detalles",
+    audience: "Público objetivo",
+    authors: "Autores / Facilitadores",
+    format: "Formato",
+    description: "Descripción",
+    outcomes: "Resultados de aprendizaje",
+    tools: "Herramientas conceptuales y aplicación",
+    toolCol: "Herramienta / Concepto",
+    theoryCol: "Fundamento teórico",
+    appCol: "Aplicación práctica en educación infantil",
+    phases: "Secuencia de facilitación",
+    materials: "Materiales y recursos digitales",
+    integration: "Integración posterior al taller",
+    noResults: "No hay talleres que coincidan con tu búsqueda.",
+    footer: "Catálogo de Desarrollo Profesional · Professional Development Catalog",
+    tbd: "Por definir"
+  }
+};
+
+const STRANDS = [  {    id: "s1",    title: B("Strand 1: Community and Mindset Building", "Eje 1: Comunidad y construcción de mentalidad"),    intro: B(      "Professional development that aspires to real and lasting change needs both initial frameworks and ongoing support that build a collaborative culture of reflection and deep personal engagement. This strand develops a community of practice in which experiences, knowledge and diverse perspectives are valued, healthy norms are established, trust is built, and a mindset open to new ideas is cultivated.",      "El desarrollo profesional que aspira a un cambio real y duradero necesita marcos iniciales y apoyo continuo que construyan una cultura colaborativa de reflexión y compromiso personal profundo. Este eje desarrolla una comunidad de práctica en la que se valoran las experiencias, los saberes y las perspectivas diversas; se establecen normas sanas, se construye confianza y se cultiva una mentalidad abierta a nuevas ideas."    ),    workshops: [      {        code: "1.1",        title: B("Systems Intelligence for Early Childhood Educators", "Inteligencia sistémica para educadores de primera infancia"),        audience: B("Pre-K / Kindergarten educators, assistant teachers, psychosocial support staff, and school administrators", "Educadores de Pre-K / Kindergarten, asistentes de aula, personal de apoyo psicosocial y directivos escolares"),        authors: B("Dr. Lana Cook (MIT Systems Awareness Lab) & Dr. Peter Senge (MIT), with global practitioner-contributors", "Dra. Lana Cook (MIT Systems Awareness Lab) y Dr. Peter Senge (MIT), con colaboradores practicantes de todo el mundo"),        format: B("Circle-based, experiential, and modular (3-hour immersive circle or modular 10–25 min weekly sessions)", "En círculo, experiencial y modular (círculo inmersivo de 3 horas o sesiones semanales modulares de 10–25 min)"),        desc: B("Builds emotional intelligence, relational empathy, and systems awareness to establish a collaborative learning culture, using the Compassionate Systems Framework.", "Desarrolla la inteligencia emocional, la empatía relacional y la conciencia sistémica para establecer una cultura de aprendizaje colaborativa, a partir del Marco de Sistemas Compasivos."),        outcomes: [          B("Systemic Thinking: Recognize classroom dynamics through a systems lens.", "Pensamiento sistémico: reconocer las dinámicas del aula desde una mirada sistémica."),          B("Tool Mastery: Gain fluency with wheels, icebergs, check-ins, and stock-and-flow models.", "Dominio de herramientas: manejar con fluidez las ruedas, los icebergs, los check-ins y los modelos de stock y flujo."),          B("Generative Fields: Intentionally nurture atmospheres of trust and belonging.", "Campos generativos: nutrir intencionalmente ambientes de confianza y pertenencia."),          B("Student Agency: Enhance early self-regulation and emotional literacy.", "Agencia infantil: fortalecer la autorregulación temprana y la alfabetización emocional."),          B("Local Adaptation: Contextualize tools for local community rhythms.", "Adaptación local: contextualizar las herramientas a los ritmos de la comunidad.")        ],
+        tools: [
+          [B("Social Fields & Ubuntu", "Campos sociales y Ubuntu"), B("Grounded in Ubuntu (“I am because we are”), social fields represent the collective relational atmosphere: either generative (thriving, safe) or degenerative (anxious, guarded).", "Basado en Ubuntu (“yo soy porque nosotros somos”), los campos sociales representan la atmósfera relacional colectiva: generativa (próspera, segura) o degenerativa (ansiosa, cautelosa)."), B("Educators examine how their internal state shapes classroom climate, establishing intentional rituals to maintain a generative social field.", "Las educadoras y educadores examinan cómo su estado interno da forma al clima del aula, estableciendo rituales intencionales para mantener un campo social generativo.")],
+          [B("Check-In Protocols", "Protocolos de check-in"), B("Structured rituals designed to build psychological safety, active listening, and equal voice while suspending the urge to advise or interrupt.", "Rituales estructurados diseñados para construir seguridad psicológica, escucha activa y voz equitativa, suspendiendo el impulso de aconsejar o interrumpir."), B("Opening circle routine where adults and children share state-of-being, fostering mutual trust and active presence before learning activities.", "Rutina de círculo de apertura en la que adultos y niños comparten su estado, fomentando la confianza mutua y la presencia activa antes de las actividades.")],
+          [B("Plutchik’s Wheel of Emotions", "Rueda de emociones de Plutchik"), B("Somatic and visual mapping of inner emotional landscapes, distinguishing intensities of emotion (e.g., annoyance vs. rage).", "Mapeo somático y visual de los paisajes emocionales internos, distinguiendo intensidades de una emoción (por ejemplo, molestia vs. furia)."), B("Visual emotion charts, emojis, and physical movement using Printable Emotion Cut-outs and the Wheel Reference Diagram.", "Cuadros visuales de emociones, emojis y movimiento corporal con recortes imprimibles de emociones y el diagrama de referencia de la rueda.")],
+          [B("Stock-and-Flow Models", "Modelos de stock y flujo"), B("Metaphor of a bathtub illustrating accumulation, depletion, and dynamic change over time across abstract social constructs.", "Metáfora de la bañera que ilustra la acumulación, el agotamiento y el cambio dinámico a lo largo del tiempo en construcciones sociales abstractas."), B("Children map “Classroom Belonging”: identifying in-flows (greetings, kindness) vs. out-flows (harsh transitions, exclusion) that alter the stock level.", "Las niñas y los niños mapean la “pertenencia al aula”: identifican entradas (saludos, amabilidad) y salidas (transiciones bruscas, exclusión) que modifican el nivel del stock.")],
+          [B("Systems Iceberg Model", "Modelo del iceberg sistémico"), B("Analytical tool revealing underlying drivers beneath surface occurrences: Events → Patterns → Structures → Mental Models.", "Herramienta analítica que revela los factores subyacentes bajo los hechos visibles: Eventos → Patrones → Estructuras → Modelos mentales."), B("Teachers resolve recurring challenges by completing the Explanatory and Aspirational Iceberg Worksheets to reshape environment and mental models.", "El equipo resuelve desafíos recurrentes completando las hojas de iceberg explicativo y aspiracional para transformar el entorno y los modelos mentales.")]
+        ],
+        phases: [
+          [B("Phase 1: Grounding & Social Fields", "Fase 1: Anclaje y campos sociales"), B("~57 minutes", "~57 minutos"), B("Opening & Norms (5 min) · Systems Intro (12 min) · Thriving Grounding (15 min) · Social Fields (10 min) · Check-In Protocol (15 min). Welcome, group norms, paired reflection on Ubuntu, guided breathing and journaling, dialogue on generative vs. degenerative social fields, and an experiential trial of strict Check-In rules without cross-talk.", "Apertura y normas (5 min) · Introducción a sistemas (12 min) · Anclaje en el bienestar (15 min) · Campos sociales (10 min) · Protocolo de check-in (15 min). Bienvenida y normas grupales, reflexión en pareja sobre Ubuntu, respiración guiada y escritura reflexiva, diálogo sobre campos sociales generativos y degenerativos, y prueba experiencial de las reglas estrictas del check-in sin diálogos cruzados.")],
+          [B("Phase 2: Systems Tools in Action", "Fase 2: Herramientas sistémicas en acción"), B("~72 minutes", "~72 minutos"), B("Emotion Wheels (15 min) · Stock-and-Flow (20 min) · Behavior-over-Time (12 min) · Systems Iceberg (25 min). Somatic exploration with emotion cut-outs; small-group drawing of classroom “Belonging” stocks; individual graphing of emotion trends across the day; deep dive into mental models.", "Rueda de emociones (15 min) · Stock y flujo (20 min) · Comportamiento en el tiempo (12 min) · Iceberg sistémico (25 min). Exploración somática con recortes de emociones; dibujo en grupos pequeños de los stocks de “pertenencia” del aula; gráfico individual de las tendencias emocionales del día; análisis profundo de los modelos mentales.")],
+          [B("Phase 3: Synthesis & Commitments", "Fase 3: Síntesis y compromisos"), B("~30 minutes", "~30 minutos"), B("Educator Spotlight (21 min) · Closing Circle (9 min). Video analysis of classroom implementation (e.g., kindergarten inquiry into “Friendship and Belonging”), context adaptation debrief, and individual action commitments for the coming week.", "Espacio para educadores (21 min) · Círculo de cierre (9 min). Análisis en video de la implementación en el aula (por ejemplo, indagación de kínder sobre “Amistad y pertenencia”), puesta en común de adaptaciones al contexto y compromisos de acción individuales para la semana siguiente.")]
+        ],
+        materials: [
+          B("Senge, Cook et al. (2025), Developing children's innate systems intelligence; PBS Systems Literacy Collection; Benson, LaVigne & Marlin (2015), Dynamic Systems in ECE", "Senge, Cook et al. (2025), Desarrollo de la inteligencia sistémica innata de los niños; PBS Systems Literacy Collection; Benson, LaVigne y Marlin (2015), Sistemas dinámicos en educación infantil")
+        ],
+        integration: [
+          B("Weekly 15-minute circles to monitor social fields and classroom trust.", "Círculos semanales de 15 minutos para monitorear los campos sociales y la confianza en el aula."),
+          B("Peer learning buddies co-design stock-and-flow activities and classroom observations.", "Parejas de aprendizaje entre pares que co-diseñan actividades de stock y flujo y observaciones de aula."),
+          B("Shared Artifact Drive for uploading adaptations and picture book pairings.", "Carpeta compartida para subir adaptaciones y combinaciones de libros ilustrados.")
+        ]
+      },
+      {
+        code: "1.2",
+        title: B("Healthy Living Practices", "Prácticas de vida saludable"),
+        audience: B("Early childhood educators, assistant teachers, psychosocial support staff, parents/caregivers, and school administrators", "Educadores de primera infancia, asistentes de aula, personal de apoyo psicosocial, madres, padres y cuidadores, y directivos escolares"),
+        authors: B("Stiven David Vélez (Psychologist / Psychosocial Specialist) & Fundación Ximena Rico / Buen Comienzo", "Stiven David Vélez (psicólogo / especialista psicosocial) y Fundación Ximena Rico / Buen Comienzo"),
+        format: B("Interactive, experiential circle session (1-hour core duration, adaptable for extended professional development)", "Sesión interactiva y experiencial en círculo (1 hora base, adaptable a un desarrollo profesional más extenso)"),
+        desc: B("Shows how daily caregiving rituals act as a psychological anchor (sostén psíquico) that reduces anxiety, supports executive function, and strengthens relational trust.", "Muestra cómo los rituales cotidianos de cuidado funcionan como un ancla psicológica (sostén psíquico) que reduce la ansiedad, apoya la función ejecutiva y fortalece la confianza relacional."),
+        outcomes: [
+          B("Emotional Security: Recognize predictable routines as a foundational psychological support that reduces anxiety.", "Seguridad emocional: reconocer las rutinas predecibles como un sostén psicológico fundamental que reduce la ansiedad."),
+          B("Self-Regulation: Understand the link between shared norms, environment structure, and emotional self-regulation.", "Autorregulación: comprender la relación entre normas compartidas, estructura del entorno y autorregulación emocional."),
+          B("Holistic Health: Integrate five daily health pillars (nutrition, hygiene, sleep, physical movement, and affective bonding).", "Salud integral: integrar cinco pilares diarios de salud (alimentación, higiene, sueño, movimiento y vínculos afectivos)."),
+          B("Woven Agreements: Design classroom “routines-as-weaving” (tejido invisible) to organize time, space, and relationships.", "Acuerdos tejidos: diseñar “rutinas como tejido” (tejido invisible) para organizar el tiempo, el espacio y las relaciones."),
+          B("Caregiver Modeling: Reflect on adult self-care and habit modeling as primary influences on socio-emotional development.", "Modelado por parte de los adultos: reflexionar sobre el autocuidado y el modelado de hábitos como influencias principales en el desarrollo socioemocional.")
+        ],
+        tools: [
+          [B("Predictable Routines as Sostén Psíquico", "Rutinas predecibles como sostén psíquico"), B("Drawing from attachment theory (Bowlby) and dynamic psychology, regular daily caregiving experiences provide emotional containment and reduce uncertainty and anxiety.", "Basado en la teoría del apego (Bowlby) y la psicología dinámica, las experiencias cotidianas de cuidado regulares brindan contención emocional y reducen la incertidumbre y la ansiedad."), B("Educators structure clear daily transition rituals so children can anticipate events and build self-regulation and trust.", "Las educadoras y educadores estructuran rituales claros de transición diaria para que las niñas y los niños anticipen los eventos y construyan autorregulación y confianza.")],
+          [B("Shared Norms & Agreements (“Esto no es una selva”)", "Normas y acuerdos compartidos (“Esto no es una selva”)"), B("Inspired by Susanna Isern’s narrative, chaotic environments without clear norms cause emotional dysregulation, whereas co-constructed boundaries foster safety.", "Inspirado en el relato de Susanna Isern, los ambientes caóticos sin normas claras provocan desregulación emocional, mientras que los límites construidos colectivamente favorecen la seguridad."), B("Storytelling and group dialogue help children and teachers construct shared agreements that turn unpredictable spaces into secure learning environments.", "El relato y el diálogo grupal ayudan a niñas, niños y docentes a construir acuerdos compartidos que convierten espacios impredecibles en ambientes de aprendizaje seguros.")],
+          [B("Five Pillars of Daily Wellness", "Cinco pilares del bienestar diario"), B("Integrative developmental health model connecting physical habits directly to cognitive and socio-emotional functioning.", "Modelo integrador del desarrollo en salud que conecta los hábitos físicos directamente con el funcionamiento cognitivo y socioemocional."), B("Mapping five core practices (Alimentación, Higiene, Sueño, Movimiento, Vínculos Afectivos) across morning, afternoon, and evening routines.", "Mapeo de cinco prácticas centrales (alimentación, higiene, sueño, movimiento y vínculos afectivos) en las rutinas de la mañana, la tarde y la noche.")],
+          [B("The Invisible Web (Rutina – Tejido de Bienestar)", "La red invisible (Rutina – Tejido de Bienestar)"), B("Metaphorical hands-on activity using paper strips or yarn to illustrate how structured daily patterns form an invisible web of safety.", "Actividad práctica y metafórica con tiras de papel o lana que ilustra cómo los patrones diarios estructurados forman una red invisible de seguridad."), B("Participants weave ribbon patterns to see how skipping routine steps weakens classroom cohesion, then co-design a “Wellness Weave” for their classrooms.", "Las personas participantes tejen patrones con cintas para ver cómo saltarse pasos de la rutina debilita la cohesión del aula, y luego co-diseñan un “Tejido de bienestar” para sus aulas.")],
+          [B("Adult Modeling & Caregiver Self-Care", "Modelado adulto y autocuidado del cuidador"), B("Social learning theory and caregiver well-being (el cuidado del cuidador); children internalize emotional regulation by observing adult figures.", "Teoría del aprendizaje social y bienestar del cuidador (el cuidado del cuidador); las niñas y los niños internalizan la regulación emocional observando a las figuras adultas."), B("Guided self-reflection on adult habits, stress management, and emotional modeling, recognizing that educator well-being shapes child outcomes.", "Autorreflexión guiada sobre hábitos adultos, manejo del estrés y modelado emocional, reconociendo que el bienestar docente influye directamente en los resultados infantiles.")]
+        ],
+        phases: [
+          [B("Phase 1: Awareness & Symbolic Framing", "Fase 1: Conciencia y encuadre simbólico"), B("~20 minutes", "~20 minutos"), B("Mi Memoria Warm-Up (10 min) · “Esto no es una selva” Story Reading (10 min). Interactive camera game on how automatic habits blind us to detail; symbolic reading comparing normless chaos to structured, habitable environments.", "Calentamiento “Mi Memoria” (10 min) · Lectura de “Esto no es una selva” (10 min). Juego interactivo con cámara sobre cómo los hábitos automáticos nos ciegan ante los detalles; lectura simbólica que compara el caos sin normas con entornos estructurados y habitables.")],
+          [B("Phase 2: Routines & Holistic Well-being", "Fase 2: Rutinas y bienestar integral"), B("~25 minutes", "~25 minutos"), B("Hablemos de Rutinas Padlet Assembly (10 min) · Rutinas que Cuidan Wellness Mapping (15 min). Virtual reflection on emotions in unorganized vs. organized spaces; mapping the five wellness pillars across morning, afternoon, and night, closing with an individual habit commitment.", "Muro colaborativo “Hablemos de Rutinas” en Padlet (10 min) · Mapa de bienestar “Rutinas que Cuidan” (15 min). Reflexión virtual sobre las emociones en espacios desorganizados vs. organizados; mapeo de los cinco pilares en la mañana, la tarde y la noche, cerrando con un compromiso individual de hábito.")],
+          [B("Phase 3: Weaving Agreements & Reflection", "Fase 3: Tejer acuerdos y reflexión"), B("~15 minutes", "~15 minutos"), B("Construyamos un Tejido Activity (10 min) · Video & Closing Reflection (5 min). Hands-on weaving contrasting free vs. patterned ribbon arrangements as a metaphor for agreements; viewing the early childhood development video and debriefing caregiver modeling.", "Actividad “Construyamos un tejido” (10 min) · Video y reflexión final (5 min). Tejido práctico que contrasta arreglos de cinta libres y con patrón, como metáfora de los acuerdos; visualización del video sobre desarrollo en la primera infancia y puesta en común sobre el modelado adulto.")]
+        ],
+        materials: [
+          B("Physical setup: open circle, craft materials (paper strips, yarn, ribbons, scissors, markers, notebooks), projector and speakers", "Montaje: círculo abierto, materiales de manualidades (tiras de papel, lana, cintas, tijeras, marcadores, cuadernos), proyector y bocinas"),
+          B("Children's literature: “Esto no es una selva” by Susanna Isern", "Literatura infantil: “Esto no es una selva”, de Susanna Isern"),
+          B("References: Bowlby & Ainsworth (attachment theory); dynamic and cognitive psychology on routines as executive function scaffolds; social learning theory on adult modeling", "Referencias: Bowlby y Ainsworth (teoría del apego); psicología dinámica y cognitiva sobre rutinas como andamiaje de la función ejecutiva; teoría del aprendizaje social sobre el modelado adulto")
+        ],
+        integration: [
+          B("Classroom “Wellness Weave” display of routine boards and woven agreements.", "Exhibición del “Tejido de bienestar” en el aula, con tableros de rutinas y acuerdos tejidos."),
+          B("Daily transition audits to eliminate rushing, harsh interruptions, and unexpected schedule changes.", "Auditorías diarias de transiciones para eliminar las prisas, las interrupciones bruscas y los cambios de horario inesperados."),
+          B("Family psychoeducation: sharing routine checklists and home-school alignment on nutrition, sleep, and bonding.", "Psicoeducación familiar: compartir listas de rutinas y alinear el hogar y la escuela en alimentación, sueño y vínculos afectivos.")
+        ]
+      },
+      {
+        code: "1.3",
+        title: B("Goal Setting", "Definición de metas"),
+        audience: B("Early childhood educators (Pre-K / Kindergarten), assistant teachers, psychosocial support staff, and school administrators", "Educadores de primera infancia (Pre-K / Kindergarten), asistentes de aula, personal de apoyo psicosocial y directivos escolares"),
+        authors: B("TBD", "Por definir"),
+        format: B("TBD", "Por definir"),
+        desc: B("Guides educators in setting meaningful, actionable short- and long-term goals aligned with personal growth and institutional vision, with progress tracking and reflective evaluation.", "Guía a las educadoras y educadores para definir metas significativas y accionables, de corto y largo plazo, alineadas con el crecimiento personal y la visión institucional, con seguimiento del progreso y evaluación reflexiva."),
+        outcomes: [
+          B("Actionable Goal Setting: Formulate short- and long-term goals aligned with personal growth and institutional vision.", "Definición accionable de metas: formular metas de corto y largo plazo alineadas con el crecimiento personal y la visión institucional."),
+          B("Progress Tracking: Establish concrete strategies to track, measure, and adjust goals over time.", "Seguimiento del progreso: establecer estrategias concretas para registrar, medir y ajustar las metas en el tiempo."),
+          B("Reflective Evaluation: Analyze outcomes and practice structured self-reflection on professional practice.", "Evaluación reflexiva: analizar resultados y practicar la autorreflexión estructurada sobre la práctica profesional."),
+          B("Team Cohesion: Engage in collaborative goal-setting to strengthen team cohesion and shared purpose.", "Cohesión de equipo: participar en la definición colaborativa de metas para fortalecer la cohesión y el propósito compartido."),
+          B("Institutional Alignment: Align individual objectives with institutional vision and center pillars.", "Alineación institucional: alinear los objetivos individuales con la visión institucional y los pilares del centro.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [B("Format and facilitation details: TBD", "Formato y detalles de facilitación: por definir")],
+        integration: []
+      }
+    ]
+  },
+  {
+    id: "s2",
+    title: B("Strand 2: Pedagogy and Classroom Practice", "Eje 2: Pedagogía y práctica en el aula"),
+    intro: B(
+      "Built upon an openness to doing new things in new ways, this strand turns to a core set of best practices in early childhood teaching and learning. Educators review foundational theories of child development (neuroconstructivism, Piaget, Vygotsky, Erikson, Bronfenbrenner, among others), encounter pedagogies from around the world, and reflect on developmentally appropriate methods, play-based learning, and child-centered pedagogy.",
+      "Partiendo de una disposición a hacer cosas nuevas de maneras nuevas, este eje se centra en un conjunto básico de buenas prácticas en la enseñanza y el aprendizaje de la primera infancia. Las educadoras y educadores revisan teorías fundamentales del desarrollo infantil (neuroconstructivismo, Piaget, Vygotsky, Erikson, Bronfenbrenner, entre otras), conocen pedagogías de distintas partes del mundo y reflexionan sobre métodos apropiados para el desarrollo, el aprendizaje basado en el juego y la pedagogía centrada en la niña y el niño."
+    ),
+    workshops: [
+      {
+        code: "2.1",
+        title: B("Framework for Teaching and Learning at the Center", "Marco para la enseñanza y el aprendizaje en el centro"),
+        audience: B("Early childhood educators, assistant teachers, psychosocial support staff, and school administrators", "Educadores de primera infancia, asistentes de aula, personal de apoyo psicosocial y directivos escolares"),
+        authors: B("Emily Glass & Claudia Urrea (MIT pK-12 Initiative)", "Emily Glass y Claudia Urrea (MIT pK-12 Initiative)"),
+        format: B("Interactive professional development workshop", "Taller interactivo de desarrollo profesional"),
+        desc: B("Introduces the Early Childhood Learning Architecture: three foundational pillars, neuroconstructivist developmental science, eight areas of early learning, and child-centered co-design.", "Presenta la Arquitectura de Aprendizaje de la Primera Infancia: tres pilares fundamentales, ciencia del desarrollo neuroconstructivista, ocho áreas de aprendizaje temprano y co-diseño centrado en la niña y el niño."),
+        outcomes: [
+          B("Pillar Internalization: Master the three pillars (Social, Emotional & Cultural Learning; Transdisciplinary Learning & Play; Community Engagement).", "Interiorización de los pilares: dominar los tres pilares (aprendizaje social, emocional y cultural; aprendizaje transdisciplinar y juego; participación comunitaria)."),
+          B("Neuroconstructivist Grounding: Connect early brain synaptogenesis (0–5 years) to play-based inquiry.", "Fundamento neuroconstructivista: conectar la sinaptogénesis temprana (0–5 años) con la indagación basada en el juego."),
+          B("Pedagogical Mapping: Position classroom practices along the emergent vs. prescriptive and play-based vs. academic spectrum.", "Mapeo pedagógico: ubicar las prácticas del aula en los ejes emergente vs. prescriptivo y lúdico vs. académico."),
+          B("Early Learning Areas: Explore the eight interconnected areas to frame child inquiries.", "Áreas de aprendizaje temprano: explorar las ocho áreas interconectadas para enmarcar las indagaciones infantiles."),
+          B("Co-Design Mastery: Apply iterative design thinking to build child-centered experiences aligned with community context.", "Dominio del co-diseño: aplicar pensamiento de diseño iterativo para construir experiencias centradas en la niña y el niño, alineadas con el contexto comunitario.")
+        ],
+        tools: [
+          [B("Three Foundational Pillars", "Tres pilares fundamentales"), B("A dynamic Venn diagram with the Child at the Center, uniting Social, Emotional & Cultural Learning, Transdisciplinary Learning & Play, and Community Engagement (Glass, Urrea & Diaz, 2024).", "Diagrama de Venn dinámico con la niña o el niño en el centro, que une el Aprendizaje Social, Emocional y Cultural, el Aprendizaje Transdisciplinar y Juego, y la Participación Comunitaria (Glass, Urrea y Diaz, 2024)."), B("Educators design experiences that nurture cultural identity, integrate multi-subject play, and connect with family and neighborhood.", "Las educadoras y educadores diseñan experiencias que nutren la identidad cultural, integran el juego multidisciplinar y conectan con la familia y el barrio.")],
+          [B("Neuroconstructivism & Brain Architecture", "Neuroconstructivismo y arquitectura cerebral"), B("Rapid early neuroplasticity involves up to 1 million new neural connections forming per second before age 3, with 90% of brain volume developed by age 6 (Nelson, 2000).", "La neuroplasticidad temprana implica hasta 1 millón de nuevas conexiones neuronales por segundo antes de los 3 años, y el 90 % del volumen cerebral se desarrolla antes de los 6 años (Nelson, 2000)."), B("Teachers establish emotionally secure, sensory-rich environments that use play to activate attention, memory, executive control, and creative reflection.", "Las docentes y docentes crean ambientes emocionalmente seguros y ricos en estímulos sensoriales que usan el juego para activar la atención, la memoria, el control ejecutivo y la reflexión creativa.")],
+          [B("2-Axis Pedagogical Spectrum", "Espectro pedagógico de 2 ejes"), B("Maps early childhood models along two axes: Play-based vs. Traditional Academic (horizontal) and Emergent vs. Prescriptive (vertical), locating the MIT framework in the emergent/play-based quadrant.", "Ubica los modelos de educación infantil en dos ejes: lúdico vs. académico tradicional (horizontal) y emergente vs. prescriptivo (vertical), ubicando el marco MIT en el cuadrante emergente/lúdico."), B("Educators audit their stance, shifting from rigid, scripted instruction toward emergent, interest-driven scaffolding (alongside Reggio Emilia and Finnish ECEC).", "Las educadoras y educadores revisan su postura, pasando de la instrucción rígida y guionizada a un andamiaje emergente y basado en intereses (junto a Reggio Emilia y la educación infantil finlandesa).")],
+          [B("8 Areas of Early Learning", "8 áreas de aprendizaje temprano"), B("Interrelated spheres of inquiry: Caring for our World, Patterns & Phenomena, Creative Design, Construction & Invention, Our Senses, Rhythms of Everyday Life, Communities & Cultures, and Storytelling & Imagination.", "Esferas de indagación interrelacionadas: Cuidar nuestro mundo, Patrones y fenómenos, Diseño creativo, Construcción e invención, Nuestros sentidos, Ritmos de la vida cotidiana, Comunidades y culturas, y Narración e imaginación."), B("Teachers use these broad entry points, rather than isolated subjects, to brainstorm provocations, project themes, and learning centers.", "El equipo usa estos puntos de entrada amplios, en lugar de asignaturas aisladas, para idear provocaciones, temas de proyecto y rincones de aprendizaje.")],
+          [B("Iterative Curriculum Design Cycle", "Ciclo iterativo de diseño curricular"), B("A circular feedback loop connecting Ideation (children’s & teachers’ interests) → Pedagogical Practices → Testing & Refinement → New Learning Experiences.", "Un bucle de retroalimentación circular que conecta la ideación (intereses de niñas, niños y docentes) → prácticas pedagógicas → prueba y refinamiento → nuevas experiencias de aprendizaje."), B("Teams co-design, prototype, and document flexible sequences that leave space for spontaneous child questions and community participation.", "Los equipos co-diseñan, prototipan y documentan secuencias flexibles que dejan espacio para las preguntas espontáneas de las niñas y los niños y la participación comunitaria.")]
+        ],
+        phases: [
+          [B("Phase 1: Welcome & Foundational Pillars", "Fase 1: Bienvenida y pilares fundamentales"), B("~30 minutes", "~30 minutos"), B("Welcome & agenda · MIT framework overview · Three pillars exploration. Learning agreements and discussion on placing the child at the intersection of the three pillars.", "Bienvenida y agenda · Panorama del marco MIT · Exploración de los tres pilares. Acuerdos de aprendizaje y discusión sobre ubicar a la niña y al niño en la intersección de los tres pilares.")],
+          [B("Phase 2: Child Development & Pedagogical Mapping", "Fase 2: Desarrollo infantil y mapeo pedagógico"), B("~30 minutes", "~30 minutos"), B("Neurodevelopment & brain growth · 2-Axis pedagogical spectrum · 8 early learning areas. Mapping global ECE models (Reggio, Montessori, Waldorf, Finnish ECEC) along the play-based/emergent spectrum.", "Neurodesarrollo y crecimiento cerebral · Espectro pedagógico de 2 ejes · 8 áreas de aprendizaje temprano. Mapeo de modelos internacionales (Reggio, Montessori, Waldorf, educación infantil finlandesa) en el eje lúdico/emergente.")],
+          [B("Phase 3: Collaborative Co-Design & Synthesis", "Fase 3: Co-diseño colaborativo y síntesis"), B("~60 minutes", "~60 minutos"), B("8-group brainstorming (25 min) · Prototype design & planning (20 min) · Sharing & peer feedback (15 min). Each group works on one early learning area, then a gallery walk and reflective debrief.", "Lluvia de ideas en 8 grupos (25 min) · Diseño y planificación de prototipos (20 min) · Puesta en común y retroalimentación entre pares (15 min). Cada grupo trabaja un área de aprendizaje temprano, seguido de un recorrido de galería y una reflexión final.")]
+        ],
+        materials: [
+          B("Flexible seating in tables or small clusters; chart paper, markers, sticky notes, projector", "Mobiliario flexible en mesas o grupos pequeños; papelógrafos, marcadores, notas adhesivas, proyector"),
+          B("Early Learning PD Slides PDF; Early Childhood Learning Architecture White Paper PDF; 8 Areas of Early Learning Brainstorming Template", "PDF de diapositivas del DP sobre aprendizaje temprano; documento técnico de la Arquitectura de Aprendizaje de la Primera Infancia (PDF); plantilla de lluvia de ideas de las 8 áreas"),
+          B("Glass, Urrea & Diaz (2024); Schulz (2012); Meisler & Gabrieli (2022); Bronfenbrenner (2021)", "Glass, Urrea y Diaz (2024); Schulz (2012); Meisler y Gabrieli (2022); Bronfenbrenner (2021)")
+        ],
+        integration: [
+          B("Bi-weekly curriculum design meetings using the Iterative Design Cycle.", "Reuniones quincenales de diseño curricular con el Ciclo de Diseño Iterativo."),
+          B("Pedagogical mapping audits twice a year to review alignment with play-based, emergent goals.", "Auditorías de mapeo pedagógico dos veces al año para revisar la alineación con las metas lúdicas y emergentes."),
+          B("Shared Artifact Drive for co-designed sequences, classroom photos, and documentation.", "Carpeta compartida para secuencias co-diseñadas, fotos del aula y documentación.")
+        ]
+      },
+      {
+        code: "2.2",
+        title: B("Foundations of Child Development", "Fundamentos del desarrollo infantil"),
+        audience: B("Early childhood educators (Pre-K / Kindergarten), assistant teachers, psychosocial support staff, and school administrators", "Educadores de primera infancia (Pre-K / Kindergarten), asistentes de aula, personal de apoyo psicosocial y directivos escolares"),
+        authors: B("Luz Amalia Botero & Isabel Cristina González", "Luz Amalia Botero e Isabel Cristina González"),
+        format: B("Live interactive 1-hour workshop using historical artifacts, small-group case work, and synthesis debates", "Taller interactivo en vivo de 1 hora con artefactos históricos, trabajo de casos en grupos pequeños y debates de síntesis"),
+        desc: B("Examines six foundational theorists (Piaget, Vygotsky, Erikson, Bronfenbrenner, Pikler, Gerber) to inform classroom design, developmental scaffolding, and respectful care routines.", "Analiza seis teóricos fundamentales (Piaget, Vygotsky, Erikson, Bronfenbrenner, Pikler, Gerber) para orientar el diseño del aula, el andamiaje del desarrollo y las rutinas de cuidado respetuosas."),
+        outcomes: [
+          B("Theoretical Integration: Comprehend and apply key contributions of Piaget, Vygotsky, Erikson, Bronfenbrenner, Pikler, and Gerber.", "Integración teórica: comprender y aplicar los aportes clave de Piaget, Vygotsky, Erikson, Bronfenbrenner, Pikler y Gerber."),
+          B("Historical Perspective: Trace the evolution of childhood from historical invisibility to the child as a subject of rights.", "Perspectiva histórica: trazar la evolución de la infancia, desde la invisibilidad histórica hasta la niña y el niño como sujetos de derechos."),
+          B("Developmental Scaffolding: Design experiences tailored to cognitive, social, and emotional milestones.", "Andamiaje del desarrollo: diseñar experiencias adaptadas a los hitos cognitivos, sociales y emocionales."),
+          B("Respectful Care Practices: Implement free movement, unhurried routines, and secure attachment principles.", "Prácticas de cuidado respetuosas: implementar el movimiento libre, las rutinas sin prisa y los principios del apego seguro.")
+        ],
+        tools: [
+          [B("Jean Piaget (Constructivism)", "Jean Piaget (constructivismo)"), B("Cognitive development occurs in sequential stages (Sensorimotor 0–2, Preoperational 2–7, Concrete Operational 7–11). Children actively construct knowledge through environmental exploration.", "El desarrollo cognitivo ocurre en etapas secuenciales (sensoriomotora 0–2, preoperacional 2–7, operaciones concretas 7–11). Las niñas y los niños construyen activamente el conocimiento explorando el entorno."), B("Design classification, sorting, and pattern games that match the child’s cognitive stage and respect individual pacing.", "Diseñar juegos de clasificación, ordenamiento y patrones acordes con la etapa cognitiva de cada niña o niño, respetando su ritmo individual.")],
+          [B("Lev Vygotsky (Sociocultural Theory)", "Lev Vygotsky (teoría sociocultural)"), B("Learning is socially mediated within the Zone of Proximal Development (ZPD). Language serves as the primary tool of thought, supported by temporary adult/peer scaffolding.", "El aprendizaje está mediado socialmente dentro de la Zona de Desarrollo Próximo (ZDP). El lenguaje es la herramienta principal del pensamiento, apoyado por el andamiaje temporal de adultos y pares."), B("Facilitate collaborative peer problem-solving, guided questioning, and verbal mediation within the Zone of Proximal Development.", "Facilitar la resolución colaborativa de problemas entre pares, las preguntas guiadas y la mediación verbal dentro de la zona de desarrollo próximo.")],
+          [B("Erik Erikson (Psychosocial Theory)", "Erik Erikson (teoría psicosocial)"), B("Development involves resolving psychosocial crises (Trust vs. Mistrust 0–1, Autonomy vs. Shame 1–3, Initiative vs. Guilt 3–6). Positive resolution builds core identity.", "El desarrollo implica resolver crisis psicosociales (confianza vs. desconfianza 0–1, autonomía vs. vergüenza 1–3, iniciativa vs. culpa 3–6). La resolución positiva construye una identidad sólida."), B("Offer meaningful choices, encourage self-help attempts, and celebrate initiative to foster autonomy and self-esteem.", "Ofrecer opciones significativas, animar los intentos de autonomía y celebrar la iniciativa para fomentar la autonomía y la autoestima.")],
+          [B("Urie Bronfenbrenner (Ecological Systems)", "Urie Bronfenbrenner (sistemas ecológicos)"), B("Child development is shaped by dynamic interactions across nested systems (microsystem, mesosystem, exosystem, macrosystem).", "El desarrollo infantil se moldea por interacciones dinámicas en sistemas anidados (microsistema, mesosistema, exosistema, macrosistema)."), B("Involve families as co-educators, align home and school contexts, and adapt strategies to local community culture.", "Involucrar a las familias como co-educadoras, alinear los contextos del hogar y la escuela, y adaptar las estrategias a la cultura comunitaria local.")],
+          [B("Emmi Pikler (Free Movement & Secure Attachment)", "Emmi Pikler (movimiento libre y apego seguro)"), B("Motor and emotional development thrive when individual pace is respected without forced postures, paired with attentive, respectful caregiving routines.", "El desarrollo motor y emocional florece cuando se respeta el ritmo individual, sin posturas forzadas, junto con rutinas de cuidado atentas y respetuosas."), B("Provide safe spaces for autonomous motor exploration; treat diapering and meals as connection rituals.", "Ofrecer espacios seguros para la exploración motriz autónoma; tratar el cambio de pañal y las comidas como rituales de conexión.")],
+          [B("Magda Gerber (RIE Philosophy)", "Magda Gerber (filosofía RIE)"), B("Infants are competent individuals from birth. Adults support growth through authentic communication, predictable environments, and careful observation.", "Las bebés y los bebés son personas competentes desde su nacimiento. Las personas adultas apoyan el crecimiento mediante la comunicación auténtica, ambientes predecibles y la observación cuidadosa."), B("Prepare calm, predictable environments; narrate caregiving actions; observe before intervening.", "Preparar ambientes tranquilos y predecibles; narrar las acciones de cuidado; observar antes de intervenir.")]
+        ],
+        phases: [
+          [B("Phase 1: Historical Evolution & Provocation", "Fase 1: Evolución histórica y provocación"), B("~15 minutes", "~15 minutos"), B("Historical journey: invisible childhood. Spatial setup with symbolic props and group reflection on the evolution of child rights.", "Recorrido histórico: la infancia invisible. Montaje espacial con objetos simbólicos y reflexión grupal sobre la evolución de los derechos de la infancia.")],
+          [B("Phase 2: Theoretical Deep Dive", "Fase 2: Análisis teórico en profundidad"), B("~25 minutes", "~25 minutos"), B("6-group expert analysis. Each group examines one theorist using hands-on props (Jenga, hoops, ribbons) and answers prompts on the child’s role and the educator’s responsibility.", "Análisis experto en 6 grupos. Cada grupo estudia a un teórico con materiales manipulables (Jenga, aros, cintas) y responde preguntas sobre el papel de la niña o el niño y la responsabilidad de la educadora o educador.")],
+          [B("Phase 3: Integration Debate & Co-Design", "Fase 3: Debate de integración y co-diseño"), B("~15 minutes", "~15 minutos"), B("Mixed-group synthesis of theoretical synergies (e.g., Pikler autonomy with Vygotskian ZPD) and a visual mural representing a unified proposal.", "Síntesis en grupos mixtos de sinergias teóricas (por ejemplo, autonomía de Pikler con la ZDP de Vygotsky) y un mural visual que represente una propuesta unificada.")],
+          [B("Phase 4: Closure & Personal Stance", "Fase 4: Cierre y postura personal"), B("~5 minutes", "~5 minutos"), B("Individual journaling on how integrating these six theories transforms personal teaching practice.", "Escritura individual sobre cómo integrar estas seis teorías transforma la práctica docente personal.")]
+        ],
+        materials: [
+          B("Props: swaddled doll, mirror, cross, Jenga blocks, hoops, mystery box, ribbons, pipe cleaners, mirrors, laces, chart paper, markers", "Materiales: muñeca envuelta, espejo, cruz, bloques Jenga, aros, caja misteriosa, cintas, limpiapipas, espejos, cordones, papelógrafos, marcadores"),
+          B("Teorías del Desarrollo Infantil en Acción guide and Ficha; historical slide deck; video projector", "Guía “Teorías del Desarrollo Infantil en Acción” y ficha; presentación histórica; proyector de video")
+        ],
+        integration: [
+          B("Monthly peer observation pairs to monitor respectful caregiving routines and ZPD scaffolding in the classroom.", "Parejas de observación entre pares cada mes para monitorear las rutinas de cuidado respetuoso y el andamiaje en la ZDP dentro del aula.")
+        ]
+      },
+      {
+        code: "2.3",
+        title: B("Pedagogical Approaches and Learning Environments", "Enfoques pedagógicos y ambientes de aprendizaje"),
+        audience: B("Early childhood educators (Pre-K / Kindergarten), assistant teachers, center directors, and space designers", "Educadores de primera infancia (Pre-K / Kindergarten), asistentes de aula, directores de centros y diseñadores de espacios"),
+        authors: B("Dr. Lisa Kuh (JCC Association of North America / former Tufts University professor) & Dr. Iris Ponte (Executive Director, Henry Frost Children’s Program)", "Dra. Lisa Kuh (JCC Association of North America / ex profesora de Tufts University) y Dra. Iris Ponte (directora ejecutiva, Henry Frost Children’s Program)"),
+        format: B("Interactive professional development workshop and environmental audit (90–120 min)", "Taller interactivo de desarrollo profesional y auditoría del entorno (90–120 min)"),
+        desc: B("Introduces the Complementary Curriculum Approach and the prepared environment as the “third teacher,” balancing child-led play with intentional skill-building.", "Introduce el Enfoque de Currículo Complementario y el ambiente preparado como el “tercer maestro”, equilibrando el juego liderado por la niña o el niño con el desarrollo intencional de habilidades."),
+        outcomes: [
+          B("Theoretical Integration: Ground practice in Dewey, Montessori, Vygotsky, Malaguzzi, and Gerber.", "Integración teórica: fundamentar la práctica en Dewey, Montessori, Vygotsky, Malaguzzi y Gerber."),
+          B("Prepared Environment Mastery: Design spaces as the “third teacher,” optimizing lighting, acoustics, layout, and aesthetics.", "Dominio del ambiente preparado: diseñar espacios como el “tercer maestro”, optimizando iluminación, acústica, distribución y estética."),
+          B("De-cluttering & Less is More: Reduce visual noise and overstimulation.", "Menos es más: reducir el ruido visual y la sobreestimulación."),
+          B("Implementation of 4 Intentions: Apply compelling materials, explicit presentation, responsive scaffolding, and child-led inquiry.", "Implementación de las 4 intenciones: aplicar materiales atractivos, presentación explícita, andamiaje responsivo e indagación liderada por la niña o el niño."),
+          B("Tray Work & Parking Spaces: Organize materials on low shelves with designated “parking spaces.”", "Trabajo con bandejas y “espacios de estacionamiento”: organizar los materiales en estantes bajos con un lugar designado para cada uno.")
+        ],
+        tools: [
+          [B("Theoretical Legacies", "Legados teóricos"), B("Integrates Dewey (hands-on exploration), Montessori (prepared environment), Vygotsky (social scaffolding), Malaguzzi (100 languages, environment as 3rd teacher), and Gerber (respect for inner rhythms).", "Integra a Dewey (exploración práctica), Montessori (ambiente preparado), Vygotsky (andamiaje social), Malaguzzi (cien lenguajes, el ambiente como tercer maestro) y Gerber (respeto por los ritmos internos)."), B("Moving beyond binaries (play vs. academics, freedom vs. structure) toward a settled, child-centered classroom.", "Ir más allá de los binarios (juego vs. academia, libertad vs. estructura) hacia un aula serena y centrada en la niña y el niño.")],
+          [B("The Prepared Environment as 3rd Teacher", "El ambiente preparado como tercer maestro"), B("The physical environment communicates values, supports autonomy, and provokes inquiry. Thoughtful design reduces stress, cortisol levels, and sensory overstimulation.", "El espacio físico comunica valores, apoya la autonomía y provoca la indagación. Un diseño cuidadoso reduce el estrés, los niveles de cortisol y la sobreestimulación sensorial."), B("Low accessible shelving, soft lamp lighting, live plants, and neutral rugs that eliminate visual noise.", "Estantes bajos y accesibles, luz suave de lámpara, plantas vivas y alfombras neutras que eliminan el ruido visual.")],
+          [B("Spaces of Refuge & Solitude", "Espacios de refugio y soledad"), B("Derived from trauma-sensitive architectural research, emphasizing that children need quiet solo spots to retreat and regulate during busy school days.", "Derivado de la investigación arquitectónica sensible al trauma, que enfatiza que las niñas y los niños necesitan rincones tranquilos para retirarse y regularse durante los días escolares intensos."), B("Refuge spots with floor desks, floor cushions, and quiet solo work areas alongside collaborative spaces.", "Rincones de refugio con mesas bajas, cojines y áreas de trabajo individual tranquilas junto a espacios colaborativos.")],
+          [B("The 4 Core Intentions", "Las 4 intenciones centrales"), B("Purposeful aims guiding teacher action: Compelling Materials (sparking curiosity), Explicit Presentation (modeling use), Responsive Scaffolding (dynamic support), and Following Children’s Interests (deep inquiry).", "Propósitos que guían la acción docente: materiales atractivos (despiertan la curiosidad), presentación explícita (modelan el uso), andamiaje responsivo (apoyo dinámico) y seguimiento de los intereses infantiles (indagación profunda)."), B("Materiales atractivos, presentación explícita, andamiaje responsivo y seguimiento de los intereses de las niñas y los niños.", "Materiales atractivos, presentación explícita, andamiaje responsivo y seguimiento de los intereses de las niñas y los niños.")],
+          [B("Tray Work & “Parking Spaces”", "Trabajo con bandejas y “espacios de estacionamiento”"), B("Organizing learning materials into discrete baskets or trays placed on low shelves, where every set has a designated, labeled “parking space.”", "Organizar los materiales de aprendizaje en canastas o bandejas separadas, ubicadas en estantes bajos, donde cada conjunto tiene un “lugar de estacionamiento” designado y etiquetado."), B("Discrete labeled trays on low shelves replace deep toy tubs (“tornado effect”) to support independent access and easy reset.", "Bandejas etiquetadas en estantes bajos reemplazan los cajones profundos de juguetes (“efecto tornado”) para favorecer el acceso independiente y el orden fácil.")]
+        ],
+        phases: [
+          [B("Phase 1: Beliefs & Theoretical Foundations", "Fase 1: Creencias y fundamentos teóricos"), B("~30 minutes", "~30 minutos"), B("Opening agreements; paired reflection on five core teaching statements; presentation connecting Dewey, Montessori, Vygotsky, Malaguzzi, and Gerber to teacher aspirations.", "Acuerdos de apertura; reflexión en pareja sobre cinco afirmaciones docentes clave; presentación que conecta a Dewey, Montessori, Vygotsky, Malaguzzi y Gerber con las aspiraciones docentes.")],
+          [B("Phase 2: Prepared Environment Audit & Visual Aesthetics", "Fase 2: Auditoría del ambiente preparado y estética visual"), B("~45 minutes", "~45 minutos"), B("Adult environment reflection (“What do you need to focus?”); contrast analysis of cluttered vs. organized shelves and catalog decor vs. child documentation; auditing lighting, plants, and acoustic noise.", "Reflexión sobre el ambiente adulto (“¿Qué necesitas para concentrarte?”); análisis de contraste entre estantes saturados y organizados, y decoración de catálogo vs. documentación infantil; auditoría de iluminación, plantas y ruido acústico.")],
+          [B("Phase 3: The 4 Intentions & Tray Design", "Fase 3: Las 4 intenciones y diseño de bandejas"), B("~45 minutes", "~45 minutos"), B("Walk-through of the 4 Intentions; explicit presentation modeling (carry, use, reset); hands-on design of tray provocations with natural and loose parts; a 30-day classroom environment action plan.", "Recorrido por las 4 intenciones; modelado de presentación explícita (transportar, usar, reordenar); diseño práctico de provocaciones en bandejas con elementos naturales y sueltos; plan de acción de 30 días para el ambiente del aula.")]
+        ],
+        materials: [
+          B("Small flexible tables, floor cushions, low floor desks, neutral floor mats, chart paper, markers, projector", "Mesas pequeñas y flexibles, cojines, mesas bajas, alfombras neutras, papelógrafos, marcadores, proyector"),
+          B("Complementary Curriculum Presentation Slides; Printable Tray Work & Parking Space Labels; 4 Intentions Self-Audit Checklist", "Diapositivas del Currículo Complementario; etiquetas imprimibles para bandejas y espacios de estacionamiento; lista de autoevaluación de las 4 intenciones"),
+          B("Kuh & Ponte (2022), Complementary Curriculum Approach; Ponte (2023), From Survive to Thrive (NAEYC)", "Kuh y Ponte (2022), Enfoque de Currículo Complementario; Ponte (2023), From Survive to Thrive (NAEYC)")
+        ],
+        integration: [
+          B("Environmental de-clutter audit: a biannual inventory to rotate excess items and check cultural relevance.", "Auditoría de desorden ambiental: inventario semestral para rotar los excedentes y revisar la pertinencia cultural."),
+          B("Explicit presentation modeling: weekly peer observations of material handling and quiet transitions.", "Modelado de presentación explícita: observaciones semanales entre pares sobre el manejo de materiales y las transiciones tranquilas."),
+          B("Shared Resource Hub for tray provocations, picture book pairings, and classroom photos.", "Centro de recursos compartido para provocaciones en bandejas, combinaciones de libros ilustrados y fotos del aula.")
+        ]
+      },
+      {
+        code: "2.4",
+        title: B("Assessment for Learning in Early Childhood", "Evaluación para el aprendizaje en la primera infancia"),
+        audience: B("Early Years educators, pedagogical coordinators, and psychosocial support staff", "Educadores de primera infancia, coordinadores pedagógicos y personal de apoyo psicosocial"),
+        authors: B("Angela Villanti & Viktoriya (Vicky) Cheban (Buen Comienzo / H-FARM)", "Angela Villanti y Viktoriya (Vicky) Cheban (Buen Comienzo / H-FARM)"),
+        format: B("Interactive workshop, 60 min", "Taller interactivo, 60 min"),
+        desc: B("Equips educators with narrative documentation tools, Learning Stories, and portfolio frameworks to track individual growth without standardized testing.", "Equipa a las educadoras y educadores con herramientas de documentación narrativa, Historias de aprendizaje y marcos de portafolio para seguir el crecimiento individual sin pruebas estandarizadas."),
+        outcomes: [
+          B("Observational Literacy: Master active listening and non-intrusive observation during child-led play.", "Alfabetización observacional: dominar la escucha activa y la observación no intrusiva durante el juego liderado por la niña o el niño."),
+          B("Learning Stories: Write narrative stories capturing wonder, inquiry cycles, and developmental breakthroughs.", "Historias de aprendizaje: escribir relatos narrativos que capturen el asombro, los ciclos de indagación y los avances del desarrollo."),
+          B("Formative Portfolio Design: Compile visual and textual portfolios with self-portraits, dialogue transcripts, and photo evidence.", "Diseño de portafolio formativo: compilar portafolios visuales y textuales con autorretratos, transcripciones de diálogos y evidencia fotográfica."),
+          B("Authentic Assessment: Balance ongoing documentation with summative milestones (referencing IB PYP, Reggio, and Colombian scales).", "Evaluación auténtica: equilibrar la documentación continua con los hitos sumativos (con referencia al IB PYP, Reggio y las escalas colombianas).")
+        ],
+        tools: [
+          [B("Kath Murdoch Inquiry Cycle", "Ciclo de indagación de Kath Murdoch"), B("Framework structured around Tuning In → Finding Out → Sorting Out → Going Further → Reflecting & Acting.", "Marco estructurado en torno a Sintonizar → Descubrir → Ordenar → Ir más allá → Reflexionar y actuar."), B("Used to document how play evolves into deep scientific or social research.", "Se usa para documentar cómo el juego evoluciona hacia una investigación científica o social profunda.")],
+          [B("Learning Stories", "Historias de aprendizaje"), B("Narrative assessment methodology (pioneered in New Zealand’s Te Whāriki) capturing context, plot, child voice, and teacher reflection.", "Metodología de evaluación narrativa (pionera en la Te Whāriki de Nueva Zelanda) que captura el contexto, la trama, la voz infantil y la reflexión docente."), B("Teachers write personalized narrative stories accompanied by photographs to make learning visible.", "Las educadoras y educadores escriben historias narrativas personalizadas acompañadas de fotografías para hacer visible el aprendizaje.")],
+          [B("Formative Portfolios", "Portafolios formativos"), B("Dynamic collection of child artifacts, monthly self-portraits, and educator observations compiled over time.", "Colección dinámica de producciones infantiles, autorretratos mensuales y observaciones docentes compilados en el tiempo."), B("Portfolios are placed at child height for children to revisit, share with families, and self-assess their growth.", "Los portafolios se colocan a la altura de las niñas y los niños para que los revisen, los compartan con las familias y evalúen su propio crecimiento.")],
+          [B("Open-Ended Questioning", "Preguntas abiertas"), B("Prompting strategies that provoke metacognition (What do you see? What if? Why not? How does it feel?).", "Estrategias de pregunta que provocan la metacognición (¿Qué ves? ¿Y si…? ¿Por qué no? ¿Cómo se siente?)."), B("Teachers record child dialogue verbatim during provocations to capture emerging theories and plan next steps.", "Las educadoras y educadores registran textualmente el diálogo infantil durante las provocaciones para captar teorías emergentes y planificar los siguientes pasos.")]
+        ],
+        phases: [
+          [B("Phase 1: Grounding & What is Play?", "Fase 1: Anclaje y ¿qué es el juego?"), B("~15 minutes", "~15 minutos"), B("Group Menti reflection on definitions of play; analysis of a video case study of play turning into structured inquiry.", "Reflexión grupal en Mentimeter sobre las definiciones de juego; análisis de un caso en video de juego que se convierte en indagación estructurada.")],
+          [B("Phase 2: Observation & Documentation Protocols", "Fase 2: Protocolos de observación y documentación"), B("~25 minutes", "~25 minutos"), B("Deconstructing real Learning Stories (Sunny the Lizard, Busy Bee Pesto); practicing observational note-taking from photo prompts.", "Desglose de Historias de aprendizaje reales (“Sunny the Lizard”, “Busy Bee Pesto”); práctica de toma de notas observacionales a partir de fotografías.")],
+          [B("Phase 3: Portfolio & Family Integration", "Fase 3: Portafolio e integración familiar"), B("~15 minutes", "~15 minutos"), B("Framework for integrating family voices into documentation panels; co-designing formative assessment cycles for upcoming units.", "Marco para integrar las voces familiares en los paneles de documentación; co-diseño de ciclos de evaluación formativa para las próximas unidades.")]
+        ],
+        materials: [
+          B("Facilitator slide deck; sample Learning Story PDFs; Kath Murdoch Inquiry Cycle charts; digital cameras/tablets", "Presentación para facilitadores; PDF de ejemplos de Historias de aprendizaje; gráficos del ciclo de indagación de Kath Murdoch; cámaras digitales o tabletas"),
+          B("Early Years Assessment Facilitator Guide; Documentation and Assessment PDF; Learning Story Examples Folder", "Guía para facilitadores de evaluación en primera infancia; PDF de documentación y evaluación; carpeta de ejemplos de Historias de aprendizaje"),
+          B("Jo Fahey (2012), Ways to Learn through Inquiry; Trevor Mackenzie, Inquiry Mindset; Kath Murdoch, The Wonder of Winsome", "Jo Fahey (2012), Ways to Learn through Inquiry; Trevor Mackenzie, Inquiry Mindset; Kath Murdoch, The Wonder of Winsome")
+        ],
+        integration: []
+      },
+      {
+        code: "2.5",
+        title: B("Reflective Practice and Professional Growth", "Práctica reflexiva y crecimiento profesional"),
+        audience: B("Early childhood educators (Pre-K / Kindergarten), assistant teachers, psychosocial support staff, and school administrators", "Educadores de primera infancia (Pre-K / Kindergarten), asistentes de aula, personal de apoyo psicosocial y directivos escolares"),
+        authors: B("Diana (Happy Time / Buen Comienzo)", "Diana (Happy Time / Buen Comienzo)"),
+        format: B("Interactive professional development workshop (delivered Jan/Feb)", "Taller interactivo de desarrollo profesional (se imparte en enero/febrero)"),
+        desc: B("Uses Project Zero Visible Thinking Routines (See-Think-Wonder, Think-Puzzle-Explore, Circle of Viewpoints) and documentation to make learning processes visible and support continuous improvement.", "Utiliza las Rutinas de Pensamiento Visible de Project Zero (Veo-Pienso-Me pregunto, Pienso-Enigma-Exploro, Círculo de perspectivas) y la documentación para hacer visibles los procesos de aprendizaje y apoyar la mejora continua."),
+        outcomes: [
+          B("Metacognitive Routine Integration: Master See-Think-Wonder, Think-Puzzle-Explore, and Circle of Viewpoints in early childhood settings.", "Integración de rutinas metacognitivas: dominar Veo-Pienso-Me pregunto, Pienso-Enigma-Exploro y Círculo de perspectivas en la primera infancia."),
+          B("Pedagogical Documentation: Use visual displays and documentation panels to make thinking visible to the community.", "Documentación pedagógica: usar exhibiciones visuales y paneles de documentación para hacer visible el pensamiento ante la comunidad."),
+          B("Peer Reflection & Collaboration: Establish structured peer feedback protocols and study groups within teams.", "Reflexión y colaboración entre pares: establecer protocolos estructurados de retroalimentación y grupos de estudio dentro de los equipos."),
+          B("Action Research: Conduct classroom-based reflection cycles to refine practice and learning environments.", "Investigación-acción: realizar ciclos de reflexión en el aula para refinar la práctica y los ambientes de aprendizaje.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [B("Based on Harvard Project Zero’s Visible Thinking research and Happy Time’s monthly self-portrait documentation", "Basado en la investigación de Pensamiento Visible de Harvard Project Zero y en la documentación mensual de autorretratos de Happy Time")],
+        integration: []
+      }
+    ]
+  },
+  {
+    id: "s3",
+    title: B("Strand 3: Tools and Technical Training", "Eje 3: Herramientas y formación técnica"),
+    intro: B(
+      "Specialized professional development equips early childhood educators with the tools, technologies, and pedagogical approaches needed to stay at the forefront of innovation. This strand focuses on maker education, tinkering, science learning, atelier-inspired arts, mindfulness and yoga, and sustainability education, drawing on key themes in current research: STEAM, nature-based learning, culturally responsive teaching, technology-based learning tools, and family engagement.",
+      "La formación profesional especializada dota a las educadoras y educadores de las herramientas, tecnologías y enfoques pedagógicos necesarios para mantenerse a la vanguardia de la innovación. Este eje se centra en educación maker, tinkering, aprendizaje científico, artes inspiradas en el atelier, mindfulness y yoga, y educación para la sostenibilidad, retomando temas clave de la investigación actual: STEAM, aprendizaje basado en la naturaleza, enseñanza culturalmente pertinente, herramientas tecnológicas para el aprendizaje y participación familiar."
+    ),
+    workshops: [
+      {
+        code: "3.1",
+        title: B("Creative Inquiry through Maker Education and Tinkering", "Indagación creativa mediante educación maker y tinkering"),
+        audience: B("Early childhood educators, maker space facilitators, technology integration specialists, and program coordinators", "Educadores de primera infancia, facilitadores de espacios maker, especialistas en integración tecnológica y coordinadores de programas"),
+        authors: B("TBD", "Por definir"),
+        format: B("Hands-on maker workshop", "Taller maker práctico"),
+        desc: B("Introduces maker education and tinkering through loose parts, recycled materials, and accessible digital tools, so children externalize abstract ideas through construction.", "Introduce la educación maker y el tinkering con materiales sueltos, reciclados y herramientas digitales accesibles, para que las niñas y los niños expresen ideas abstractas mediante la construcción."),
+        outcomes: [
+          B("Constructionist Learning: Apply Papert’s “objects-to-think-with” and bricolage in early childhood settings.", "Aprendizaje construccionista: aplicar los “objetos para pensar con” de Papert y el bricolaje en la primera infancia."),
+          B("Low-Tech & High-Tech Tinkering: Design open-ended challenges combining loose parts, recycled cardboard, circuit blocks, and simple digital tools.", "Tinkering de bajo y alto nivel tecnológico: diseñar desafíos abiertos que combinen materiales sueltos, cartón reciclado, bloques de circuitos y herramientas digitales sencillas."),
+          B("Problem-Solving Resilience: Foster agency and trial-and-error without stepping in prematurely.", "Resiliencia para resolver problemas: fomentar la agencia y el ensayo y error sin intervenir prematuramente."),
+          B("Maker Environment Design: Set up safe, accessible maker spaces with tools, materials, and documentation stations.", "Diseño de ambientes maker: preparar espacios seguros y accesibles con herramientas, materiales y estaciones de documentación.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [B("Recycled cardboard, tubes, wire, pipes, loose parts", "Cartón reciclado, tubos, alambre, tuberías y materiales sueltos")],
+        integration: []
+      },
+      {
+        code: "3.2",
+        title: B("Expressive Arts in Early Childhood: Atelier-Inspired Approaches", "Artes expresivas en la primera infancia: enfoques inspirados en el atelier"),
+        audience: B("Early childhood educators, atelieristas, art specialists, and center coordinators", "Educadores de primera infancia, atelieristas, especialistas en arte y coordinadores de centros"),
+        authors: B("Miguel Melo Posada", "Miguel Melo Posada"),
+        format: B("Live practical workshop (delivered Nov 12, 90–120 min) with hands-on studio stations and provocation co-design", "Taller práctico en vivo (se imparte el 12 de noviembre, 90–120 min) con estaciones de estudio y co-diseño de provocaciones"),
+        desc: B("Explores how visual arts, music, clay, shadow play, and storytelling support cognitive and emotional growth in an atelier-inspired learning environment.", "Explora cómo las artes visuales, la música, la arcilla, el juego de sombras y la narración apoyan el crecimiento cognitivo y emocional en un ambiente de aprendizaje inspirado en el atelier."),
+        outcomes: [
+          B("Atelier Concept Mastery: Understand the role of the atelier and atelierista in early childhood education.", "Dominio del concepto de atelier: comprender el papel del atelier y de la atelierista en la educación infantil."),
+          B("100 Languages Exploration: Use diverse media (clay, wire, loose parts, shadows, watercolors) as tools for inquiry.", "Exploración de las cien lenguas: usar medios diversos (arcilla, alambre, materiales sueltos, sombras, acuarelas) como herramientas de indagación."),
+          B("Provocation Design: Create artistic provocations that spark wonder, sensory engagement, and child-led research.", "Diseño de provocaciones: crear provocaciones artísticas que despierten el asombro, la experiencia sensorial y la investigación liderada por la niña o el niño."),
+          B("Pedagogical Documentation: Capture and display artistic processes to make learning and emotional expression visible.", "Documentación pedagógica: registrar y exhibir los procesos artísticos para hacer visibles el aprendizaje y la expresión emocional.")
+        ],
+        tools: [
+          [B("The Atelier & Atelierista", "El atelier y la atelierista"), B("Inspired by Loris Malaguzzi and Reggio Emilia, the atelier is a dedicated studio space designed for multi-sensory artistic experimentation.", "Inspirado en Loris Malaguzzi y Reggio Emilia, el atelier es un espacio de estudio dedicado a la experimentación artística multisensorial."), B("Specialized atelier corners (clay, light & shadow, natural pigments, wire sculpture) with organized, high-quality materials.", "Rincones de atelier especializados (arcilla, luz y sombra, pigmentos naturales, escultura en alambre) con materiales organizados y de alta calidad.")],
+          [B("The 100 Languages of Children", "Las cien lenguas de los niños"), B("Children express understanding through visual, tactile, acoustic, and kinetic media beyond spoken words.", "Las niñas y los niños expresan su comprensión mediante medios visuales, táctiles, acústicos y kinestésicos, más allá de la palabra hablada."), B("Offer wire, clay, watercolors, and natural elements for children to represent scientific concepts, such as sculpting rain or building light tunnels.", "Ofrecer alambre, arcilla, acuarelas y elementos naturales para que las niñas y los niños representen conceptos científicos, como modelar la lluvia o construir túneles de luz.")],
+          [B("Provocations (Provocaciones)", "Provocaciones"), B("Intentionally curated setups designed to invite curiosity, awaken senses, and provoke open-ended exploration.", "Montajes intencionalmente preparados para invitar a la curiosidad, despertar los sentidos y provocar la exploración abierta."), B("Curated setups that invite curiosity and open-ended exploration, such as mirrors, translucent shapes, and flashlights on light tables.", "Montajes cuidadosos que invitan a la curiosidad y a la exploración abierta, como espejos, formas translúcidas y linternas sobre mesas de luz.")],
+          [B("Exploration Projects (Proyectos de Exploración)", "Proyectos de exploración"), B("Multi-phase inquiry projects emerging from a shared topic of interest, connecting art with real-world phenomena.", "Proyectos de indagación de varias fases que surgen de un tema de interés compartido, conectando el arte con fenómenos del mundo real."), B("Multi-phase inquiry projects around a shared topic (e.g., thunder and light), documented in shared presentations.", "Proyectos de indagación de varias fases sobre un tema compartido (por ejemplo, el trueno y la luz), documentados en presentaciones compartidas.")]
+        ],
+        phases: [
+          [B("Phase 1: Concept Exploration & Topic Selection", "Fase 1: Exploración conceptual y selección del tema"), B("~30 minutes", "~30 minutos"), B("Group agreements; defining Atelier, Provocations, and 100 Languages; collective selection of an inquiry topic (e.g., Natural Phenomena).", "Acuerdos grupales; definición de atelier, provocaciones y cien lenguas; selección colectiva de un tema de indagación (por ejemplo, fenómenos naturales).")],
+          [B("Phase 2: Hands-on Studio Breakout", "Fase 2: Trabajo práctico en el estudio"), B("~45 minutes", "~45 minutos"), B("Three groups build experience corners: Provocation, Exploration, and Multiplication (100 Languages), using raw materials.", "Tres grupos construyen rincones de experiencia: Provocación, Exploración y Multiplicación (cien lenguas), con materiales en bruto.")],
+          [B("Phase 3: Rotation & Documentation Debrief", "Fase 3: Rotación y puesta en común de la documentación"), B("~45 minutes", "~45 minutos"), B("Cross-rotation through the designed ateliers as child-explorers and documenters; final debrief on how simple materials spark complex thinking.", "Rotación cruzada por los ateliers diseñados como exploradores y documentadores; puesta en común final sobre cómo los materiales sencillos despiertan pensamiento complejo.")]
+        ],
+        materials: [
+          B("Clay, wire, cardboard tubes, leaves and branches, colored rice/beans, veils, geometric blocks, light tables, flashlights, cell phone cameras", "Arcilla, alambre, tubos de cartón, hojas y ramas, arroz/frijoles de colores, velos, bloques geométricos, mesas de luz, linternas, cámaras de celular"),
+          B("Atelier Activity Guide Presentation; Atelier Facilitator Guide; Provocation and Exploration Template Decks", "Presentación de la guía de actividades de atelier; guía para facilitadores; plantillas de provocación y de exploración")
+        ],
+        integration: []
+      },
+      {
+        code: "3.3",
+        title: B("Mindfulness, Yoga, and Emotional Regulation for Young Learners", "Mindfulness, yoga y regulación emocional para niñas y niños pequeños"),
+        audience: B("Early childhood educators, assistant teachers, physical education specialists, and psychosocial support staff", "Educadores de primera infancia, asistentes de aula, especialistas en educación física y personal de apoyo psicosocial"),
+        authors: B("Diana (Buen Comienzo / Happy Time)", "Diana (Buen Comienzo / Happy Time)"),
+        format: B("Interactive movement and mindfulness workshop (delivered Jan/Feb)", "Taller interactivo de movimiento y mindfulness (se imparte en enero/febrero)"),
+        desc: B("Practical breathwork, child-friendly yoga, and guided imagery to foster calm, responsive classrooms, grounded in neurobiology and trauma-informed care.", "Respiración práctica, yoga adaptado a la infancia e imaginería guiada para favorecer aulas tranquilas y receptivas, con base en la neurobiología y el cuidado sensible al trauma."),
+        outcomes: [
+          B("Somatic Self-Regulation: Teach accessible breathing techniques (belly breathing, flower/candle breath).", "Autorregulación somática: enseñar técnicas de respiración accesibles (respiración abdominal, respiración de flor o de vela)."),
+          B("Playful Yoga & Movement: Implement child-centered yoga stories and movement rituals for body awareness and coordination.", "Yoga lúdico y movimiento: implementar cuentos de yoga y rituales de movimiento centrados en la niña y el niño para desarrollar la conciencia corporal y la coordinación."),
+          B("Calm Corner Design: Set up sensory-friendly quiet spaces and transition rituals that promote self-soothing.", "Diseño del rincón de calma: preparar espacios tranquilos y amigables con los sentidos y rituales de transición que favorezcan la autoconsolación."),
+          B("Educator Self-Care: Practice adult grounding techniques to maintain emotional presence and model calm.", "Autocuidado docente: practicar técnicas de anclaje para adultos y mantener la presencia emocional y el modelado de calma.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [],
+        integration: []
+      },
+      {
+        code: "3.4",
+        title: B("Nature, Technology, and Culture: Integrative Approaches to Innovation", "Naturaleza, tecnología y cultura: enfoques integradores para la innovación"),
+        audience: B("Early childhood educators, STEAM coordinators, outdoor education leads, and curriculum specialists", "Educadores de primera infancia, coordinadores STEAM, responsables de educación al aire libre y especialistas en currículo"),
+        authors: B("Joe Diaz", "Joe Diaz"),
+        format: B("Interactive 1-hour workshop", "Taller interactivo de 1 hora"),
+        desc: B("Integrates STEAM, nature-based learning, and culturally responsive pedagogy, with a nature walk, a seeing and listening map, and digital capture of what children notice.", "Integra STEAM, aprendizaje basado en la naturaleza y pedagogía culturalmente pertinente, con una caminata por la naturaleza, un mapa de ver y escuchar, y la captura digital de lo que observan las niñas y los niños."),
+        outcomes: [
+          B("Integrated STEAM & Nature: Combine forest school principles with simple digital tools (magnifiers, audio recorders, cameras).", "STEAM y naturaleza integrados: combinar los principios de la escuela del bosque con herramientas digitales sencillas (lupas, grabadoras, cámaras)."),
+          B("Culturally Responsive Pedagogy: Weave local traditions, indigenous knowledge, and regional biodiversity into STEAM projects.", "Pedagogía culturalmente pertinente: integrar tradiciones locales, saberes indígenas y biodiversidad regional en los proyectos STEAM."),
+          B("Balance Tech & Nature: Establish guidelines for purposeful, non-overstimulating technology use.", "Equilibrio entre tecnología y naturaleza: establecer pautas para un uso intencional de la tecnología que no sobreestimule."),
+          B("Ecological Stewardship: Develop project plans that build empathy for living systems and community environmental care.", "Cuidado ecológico: diseñar proyectos que desarrollen la empatía por los sistemas vivos y el cuidado ambiental comunitario.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [],
+        integration: []
+      }
+    ]
+  },
+  {
+    id: "s4",
+    title: B("Strand 4: Curriculum Development", "Eje 4: Desarrollo curricular"),
+    intro: B(
+      "Program development is a craft. Educators routinely modify and adapt curricula, and this strand supports them to create and iteratively refine the early center program. Participants receive professional development in curriculum development, including Design Thinking principles, the Complementary Curriculum Approach, and design principles from the MIT Framework for Teaching and Learning, so curriculum is grounded in evidence-based practice.",
+      "El desarrollo de programas es un oficio. Las educadoras y educadores modifican y adaptan constantemente los currículos, y este eje las y los acompaña a crear y refinar de forma iterativa el programa del centro de primera infancia. Quienes participan reciben formación en desarrollo curricular, que incluye principios de Design Thinking, el Enfoque de Currículo Complementario y los principios de diseño del Marco de Enseñanza y Aprendizaje del MIT, para que el currículo se base en prácticas sustentadas en evidencia."
+    ),
+    workshops: [
+      {
+        code: "4.1",
+        title: B("Designing Curriculum with Purpose: A Design Thinking Approach", "Diseñar currículo con propósito: un enfoque de Design Thinking"),
+        audience: B("Early childhood educators, curriculum leads, center coordinators, and instructional coaches", "Educadores de primera infancia, responsables de currículo, coordinadores de centros y coaches instruccionales"),
+        authors: B("Emily Glass (MIT pK-12 Initiative)", "Emily Glass (MIT pK-12 Initiative)"),
+        format: B("Design Thinking sprint workshop", "Taller tipo sprint de Design Thinking"),
+        desc: B("Guides teams through empathy, ideation, and prototyping to tailor learning units to children’s interests, developmental goals, and community contexts.", "Guía a los equipos por la empatía, la ideación y el prototipado para adaptar las unidades de aprendizaje a los intereses de las niñas y los niños, sus metas de desarrollo y los contextos comunitarios."),
+        outcomes: [
+          B("Empathy-Driven Design: Use observational empathy mapping to uncover children’s interests, needs, and cultural contexts.", "Diseño basado en la empatía: usar mapas de empatía observacional para descubrir los intereses, las necesidades y los contextos culturales de la niñez."),
+          B("Ideation & Prototyping: Brainstorm and rapidly prototype activities, provocations, and unit structures.", "Ideación y prototipado: idear y prototipar rápidamente actividades, provocaciones y estructuras de unidad."),
+          B("Alignment with Framework Pillars: Align prototypes with foundational pillars and early learning areas.", "Alineación con los pilares del marco: alinear los prototipos con los pilares fundamentales y las áreas de aprendizaje temprano."),
+          B("Iterative Refinement: Test, reflect on, and adapt designs based on child feedback and observation.", "Refinamiento iterativo: probar, reflexionar y adaptar los diseños a partir de la retroalimentación infantil y la observación.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [],
+        integration: []
+      },
+      {
+        code: "4.2",
+        title: B("Exploring the Complementary Curriculum Approach", "Explorando el Enfoque de Currículo Complementario"),
+        audience: B("Early childhood teachers, assistant teachers, center directors, and curriculum coordinators", "Docentes de primera infancia, asistentes de aula, directores de centros y coordinadores curriculares"),
+        authors: B("Dr. Lisa Kuh & Dr. Iris Ponte", "Dra. Lisa Kuh y Dra. Iris Ponte"),
+        format: B("Live professional development seminar", "Seminario de desarrollo profesional en vivo"),
+        desc: B("Introduces Kuh and Ponte’s framework and its four core intentions to create a settled, joyful classroom community, positioned as a universal Tier 1 support.", "Presenta el marco de Kuh y Ponte y sus cuatro intenciones centrales para crear una comunidad de aula serena y alegre, planteada como un apoyo universal de Nivel 1."),
+        outcomes: [
+          B("Master the 4 Intentions: Compelling Materials, Explicit Presentation, Responsive Scaffolding, and Following Children’s Interests.", "Dominio de las 4 intenciones: materiales atractivos, presentación explícita, andamiaje responsivo y seguimiento de los intereses de las niñas y los niños."),
+          B("Tier 1 Support Integration: Position the Complementary Curriculum as a universal protective factor that reduces behavioral dysregulation.", "Integración como apoyo de Nivel 1: plantear el Currículo Complementario como un factor protector universal que reduce la desregulación conductual."),
+          B("Big Idea Investigations: Shift from shallow weekly themes to deep, long-term inquiries.", "Investigaciones de grandes ideas: pasar de temas semanales superficiales a indagaciones profundas y de largo plazo."),
+          B("Anti-Bias Stance: Honor child rights, cultural backgrounds, and individual learning rhythms.", "Postura antisesgos: respetar los derechos de la niñez, los contextos culturales y los ritmos individuales de aprendizaje.")
+        ],
+        tools: [
+          [B("1. Compelling Materials", "1. Materiales atractivos"), B("Dewey & Fröbel: Materials designed with clear aesthetic sensibility spark natural curiosity and self-directed action.", "Dewey y Fröbel: los materiales diseñados con una clara sensibilidad estética despiertan la curiosidad natural y la acción autodirigida."), B("Offer curated tray work, loose parts baskets, and “gather here” shelves rather than overflowing plastic tubs.", "Ofrecer trabajo con bandejas seleccionadas, canastas de materiales sueltos y estantes de “reunirse aquí”, en lugar de cajas plásticas desbordadas.")],
+          [B("2. Explicit Presentation", "2. Presentación explícita"), B("Montessori & Vygotsky: Demonstrating material usage, care, and activity cycles builds confidence and independent mastery.", "Montessori y Vygotsky: demostrar el uso, el cuidado y los ciclos de actividad del material genera confianza y dominio independiente."), B("Give brief, quiet presentations showing how to carry trays, use tools, and reset items for the next peer.", "Hacer presentaciones breves y tranquilas que muestren cómo transportar bandejas, usar herramientas y dejar los materiales listos para la siguiente persona.")],
+          [B("3. Responsive Scaffolding", "3. Andamiaje responsivo"), B("Vygotsky (ZPD) & Constructivism: a moment-by-moment adult dance, stepping in to support and stepping back to allow flow.", "Vygotsky (ZDP) y constructivismo: una danza adulta momento a momento, intervenir para apoyar y retirarse para permitir el flujo."), B("Act as a stage manager or play partner; observe non-verbal cues and offer light-touch prompts without taking over.", "Actuar como coordinador de escena o compañero de juego; observar señales no verbales y ofrecer apoyos sutiles sin tomar el control.")],
+          [B("4. Following Children’s Interests", "4. Seguir los intereses infantiles"), B("Malaguzzi & Dewey: Grounding learning in children’s authentic questions generates deep, sustained investigation.", "Malaguzzi y Dewey: anclar el aprendizaje en las preguntas auténticas de la niñez genera una investigación profunda y sostenida."), B("Move from superficial weekly themes to multi-week inquiries driven by children’s questions (Big Ideas).", "Pasar de temas semanales superficiales a indagaciones de varias semanas impulsadas por las preguntas de las niñas y los niños (grandes ideas).")]
+        ],
+        phases: [
+          [B("Phase 1: Foundations & The 4 Intentions", "Fase 1: Fundamentos y las 4 intenciones"), B("~30 minutes", "~30 minutos"), B("Beliefs dialogue; review of Dewey, Montessori, Vygotsky, Malaguzzi, and Gerber; introduction to the 4 Intentions.", "Diálogo sobre creencias; revisión de Dewey, Montessori, Vygotsky, Malaguzzi y Gerber; introducción a las 4 intenciones.")],
+          [B("Phase 2: Prepared Environment & Trays", "Fase 2: Ambiente preparado y bandejas"), B("~30 minutes", "~30 minutos"), B("Analysis of classroom photos (clutter vs. settled tray spaces); demonstration of explicit presentation techniques.", "Análisis de fotos del aula (desorden vs. espacios de bandejas ordenados); demostración de técnicas de presentación explícita.")],
+          [B("Phase 3: Big Ideas vs. Weekly Themes", "Fase 3: Grandes ideas vs. temas semanales"), B("~30 minutes", "~30 minutos"), B("Converting shallow weekly theme lists into deep Big Idea inquiries; designing next steps for the classroom.", "Conversión de listas de temas semanales superficiales en indagaciones de grandes ideas; diseño de los próximos pasos para el aula.")]
+        ],
+        materials: [B("Kuh & Ponte (2022), Complementary Curriculum Approach: Transform Your Practice Through Intentional Teaching; Complementary Curriculum Slides (Nov 2025) and Summary Notes", "Kuh y Ponte (2022), Enfoque de Currículo Complementario: transforma tu práctica a través de la enseñanza intencional; diapositivas del Currículo Complementario (nov. 2025) y notas resumidas")],
+        integration: []
+      },
+      {
+        code: "4.3",
+        title: B("Emergent Curriculum", "Currículo emergente"),
+        audience: B("Early childhood educators, pedagogical leads, and center coordinators", "Educadores de primera infancia, responsables pedagógicos y coordinadores de centros"),
+        authors: B("aeioTU Innovation and Quality Team", "Equipo de Innovación y Calidad de aeioTU"),
+        format: B("Live interactive 1-hour workshop using 6 adult learning pedagogical times (Tiempos Pedagógicos)", "Taller interactivo en vivo de 1 hora con 6 tiempos pedagógicos para el aprendizaje adulto (Tiempos Pedagógicos)"),
+        desc: B("Presents aeioTU’s methodology for building flexible curricula directly from children’s questions, fascinations, and everyday explorations.", "Presenta la metodología de aeioTU para construir currículos flexibles directamente a partir de las preguntas, fascinaciones y exploraciones cotidianas de la niñez."),
+        outcomes: [
+          B("Observational Sensitivity: Notice, listen to, and record children’s emerging interests and dialogues.", "Sensibilidad observacional: notar, escuchar y registrar los intereses y diálogos emergentes de las niñas y los niños."),
+          B("Generative Questions: Formulate open-ended questions (preguntas movilizadoras) that launch long-term projects.", "Preguntas generativas: formular preguntas abiertas (preguntas movilizadoras) que den inicio a proyectos de largo plazo."),
+          B("Planning for Improvisation: Keep clear pedagogical purpose while staying flexible to classroom discoveries.", "Planificación para la improvisación: mantener un propósito pedagógico claro sin perder flexibilidad ante los descubrimientos del aula."),
+          B("Case Study Analysis: Analyze real emergent projects (Las llantas de Moravia, Medicamento No. 7).", "Análisis de casos: analizar proyectos emergentes reales (Las llantas de Moravia, Medicamento No. 7).")
+        ],
+        tools: [
+          [B("1. Connect (Conectar)", "1. Conectar"), B("Grounding participants in the “here and now.”", "Anclar a las personas participantes en el “aquí y ahora”."), B("Einstein’s compass story: reflection on childhood objects of fascination.", "La historia de la brújula de Einstein: reflexión sobre objetos de fascinación de la infancia.")],
+          [B("2. Mobilize (Movilizar)", "2. Movilizar"), B("Questioning rigid thematic unit planning.", "Cuestionar la planificación rígida por unidades temáticas."), B("Discussion on current classroom units and what happens when children ask unplanned questions.", "Conversación sobre las unidades actuales del aula y lo que ocurre cuando las niñas y los niños hacen preguntas no previstas.")],
+          [B("3. Understand (Comprender)", "3. Comprender"), B("Deepening conceptual understanding via real projects.", "Profundizar la comprensión conceptual a través de proyectos reales."), B("Analyzing aeioTU project case studies: Las Llantas de Moravia (community tire recycling) and Medicamento No. 7.", "Análisis de casos de proyectos de aeioTU: Las Llantas de Moravia (reciclaje comunitario de llantas) y Medicamento No. 7.")],
+          [B("4. Do (Hacer)", "4. Hacer"), B("Hands-on practical design in small breakout groups.", "Diseño práctico en grupos pequeños."), B("Formulating generative questions around child triggers (spiders, water taps, gray hair).", "Formulación de preguntas generativas a partir de detonantes infantiles (arañas, grifos de agua, canas).")],
+          [B("5. Reflect (Reflexionar)", "5. Reflexionar"), B("Reviewing adult stance and questioning habits.", "Revisar la postura adulta y los hábitos de cuestionamiento."), B("Examining teacher responses when children ask about natural phenomena (e.g., why hail falls or rainbows form).", "Analizar las respuestas docentes cuando las niñas y los niños preguntan por fenómenos naturales (por ejemplo, por qué cae granizo o cómo se forma el arcoíris).")],
+          [B("6. Build (Construir)", "6. Construir"), B("Projecting commitments into future practice.", "Proyectar los compromisos hacia la práctica futura."), B("Drafting classroom sequence sketches and exploring the Banco de Preguntas question repository.", "Bosquejar secuencias para el aula y explorar el banco de preguntas (Banco de Preguntas).")]
+        ],
+        phases: [
+          [B("Phase 1: Connect & Mobilize", "Fase 1: Conectar y movilizar"), B("~15 minutes", "~15 minutos"), B("Opening reflection on childhood curiosity; group discussion on the constraints of rigid thematic planning.", "Reflexión inicial sobre la curiosidad infantil; discusión grupal sobre las limitaciones de la planificación temática rígida.")],
+          [B("Phase 2: Understand & Case Studies", "Fase 2: Comprender y casos"), B("~20 minutes", "~20 minutos"), B("Video and photo analysis of Las llantas de Moravia (how discarded tires transformed play, sensory ramps, and community cleanup).", "Análisis de video y fotos de Las llantas de Moravia (cómo las llantas desechadas transformaron el juego, las rampas sensoriales y la limpieza comunitaria).")],
+          [B("Phase 3: Do, Reflect & Build", "Fase 3: Hacer, reflexionar y construir"), B("~25 minutes", "~25 minutos"), B("Breakout groups create inquiry paths from hypothetical child prompts; personal commitment lists for emergent planning.", "Grupos pequeños crean rutas de indagación a partir de preguntas infantiles hipotéticas; listas de compromisos personales para la planificación emergente.")]
+        ],
+        materials: [
+          B("aeioTU Slide Deck; Emergent Curriculum Facilitator Guide; PPT Currículo Emergente", "Presentación de aeioTU; guía para facilitadores del currículo emergente; PPT Currículo Emergente"),
+          B("Emergent Curriculum Video; Medicamento No. 7 Video; Banco de Preguntas (Question Bank PDF); “¿Cómo identificar los intereses de los niños?” infographic", "Video del currículo emergente; video de Medicamento No. 7; Banco de Preguntas (PDF); infografía “¿Cómo identificar los intereses de los niños?”")
+        ],
+        integration: []
+      },
+      {
+        code: "4.4",
+        title: B("Curriculum Innovation with the MIT Framework for Teaching and Learning", "Innovación curricular con el Marco de Enseñanza y Aprendizaje del MIT"),
+        audience: B("Early childhood teachers, curriculum developers, school administrators, and policy leaders", "Docentes de primera infancia, desarrolladores de currículo, directivos escolares y responsables de políticas"),
+        authors: B("Emily Glass & Claudia Urrea", "Emily Glass y Claudia Urrea"),
+        format: B("Design and innovation workshop", "Taller de diseño e innovación"),
+        desc: B("Aligns local curriculum units with the MIT Early Childhood Learning Architecture and uses iterative prototype cycles to refine materials, schedules, and learning spaces.", "Alinea las unidades curriculares locales con la Arquitectura de Aprendizaje de la Primera Infancia del MIT y usa ciclos iterativos de prototipos para refinar materiales, horarios y espacios de aprendizaje."),
+        outcomes: [
+          B("Framework Alignment: Align local curriculum units with the three foundational pillars.", "Alineación con el marco: alinear las unidades locales con los tres pilares fundamentales."),
+          B("Transdisciplinary Unit Design: Synthesize science, storytelling, art, and community engagement into child-led experiences.", "Diseño de unidades transdisciplinares: sintetizar ciencia, narración, arte y participación comunitaria en experiencias lideradas por la niña o el niño."),
+          B("Innovation & Prototyping: Apply iterative prototype cycles to refine materials, schedules, and spaces.", "Innovación y prototipado: aplicar ciclos iterativos de prototipos para refinar materiales, horarios y espacios."),
+          B("Scale & Adaptation: Contextualize global innovation principles to local center realities.", "Escala y adaptación: contextualizar los principios de innovación global a las realidades locales de cada centro.")
+        ],
+        tools: [],
+        phases: [],
+        materials: [],
+        integration: []
+      },
+      {
+        code: "4.5",
+        title: B("Exploring the Happy Time Approach", "Explorando el Enfoque Happy Time"),
+        audience: B("Early childhood educators, center directors, coordinators, and psychosocial support staff", "Educadores de primera infancia, directores de centros, coordinadores y personal de apoyo psicosocial"),
+        authors: B("Diana, Belkis & Margarita (Happy Time Foundation, Barranquilla)", "Diana, Belkis y Margarita (Fundación Happy Time, Barranquilla)"),
+        format: B("Practical curriculum workshop (delivered Nov 11–13)", "Taller práctico de currículo (se imparte del 11 al 13 de noviembre)"),
+        desc: B("Guides educators in adapting expressive, inquiry-based learning and visible thinking routines, grounded in neuroconstructivism and specialized atelier environments.", "Guía a las educadoras y educadores para adaptar el aprendizaje expresivo e indagatorio y las rutinas de pensamiento visible, con base en el neuroconstructivismo y en ambientes de atelier especializados."),
+        outcomes: [
+          B("Neuroconstructivist Vision: Recognize children as active, relational constructors of knowledge.", "Visión neuroconstructivista: reconocer a las niñas y los niños como constructores activos y relacionales del conocimiento."),
+          B("Visible Thinking Routines: Implement See-Think-Wonder and monthly self-portraits to make cognition transparent.", "Rutinas de pensamiento visible: implementar Veo-Pienso-Me pregunto y autorretratos mensuales para hacer transparente la cognición."),
+          B("Specialized Ateliers: Organize five atelier environments (100 Languages, Practical Life, Being & Feeling, Flavors & Knowledge, Movement).", "Ateliers especializados: organizar cinco ambientes de atelier (cien lenguas, vida práctica, ser y sentir, sabores y saberes, movimiento)."),
+          B("Holistic Evaluation: Establish qualitative portfolios and feedback protocols that integrate family co-researchers.", "Evaluación integral: establecer portafolios cualitativos y protocolos de retroalimentación que integren a las familias como co-investigadoras.")
+        ],
+        tools: [
+          [B("Neuroconstructivism & Happiness", "Neuroconstructivismo y felicidad"), B("Neuroeducation affirms that security, affection, and joy form the neural basis for lifelong learning and cognitive plasticity.", "La neuroeducación afirma que la seguridad, el afecto y la alegría forman la base neural del aprendizaje a lo largo de la vida y de la plasticidad cognitiva."), B("Design joyful, emotionally secure classrooms where warm adult accompaniment lowers stress and inspires inquiry.", "Diseñar aulas alegres y emocionalmente seguras, donde el acompañamiento cálido de los adultos reduce el estrés e inspira la indagación.")],
+          [B("Visible Thinking (Pensamiento Visible)", "Pensamiento visible"), B("Harvard Project Zero (David Perkins, Ron Ritchhart): using visual routines to teach thinking and metacognition.", "Harvard Project Zero (David Perkins, Ron Ritchhart): uso de rutinas visuales para enseñar pensamiento y metacognición."), B("Display routines (Veo-Pienso-Me Pregunto) with child quotes, photos, and monthly self-portraits on classroom walls.", "Exhibir las rutinas (Veo-Pienso-Me pregunto) con frases infantiles, fotos y autorretratos mensuales en las paredes del aula.")],
+          [B("5 Specialized Ateliers", "5 ateliers especializados"), B("Loris Malaguzzi & Reggio Emilia: specialized spaces with clear pedagogical intentionality.", "Loris Malaguzzi y Reggio Emilia: espacios especializados con una intencionalidad pedagógica clara."), B("100 Languages (arts), Practical Life (autonomy), Ser y Sentir (emotions), Saberes y Sabores (textures/tastes), Movimiento (physical growth).", "Cien lenguas (artes), vida práctica (autonomía), ser y sentir (emociones), saberes y sabores (texturas y sabores), movimiento (crecimiento físico).")],
+          [B("Healthy Food Culture & Intercultural Projects", "Cultura de alimentación saludable y proyectos interculturales"), B("Holistic well-being combining nutrition (Happy Meals) with global/local citizenship (Conectados con el Mundo).", "Bienestar integral que combina la nutrición (Happy Meals) con la ciudadanía global/local (Conectados con el Mundo)."), B("Healthy eating rituals (Happy Meals), local city mapping (e.g., Barranquilla landmarks), and cross-cultural exploration (Conectados con el Mundo).", "Rituales de alimentación saludable (Happy Meals), mapeo de la ciudad (por ejemplo, puntos de referencia de Barranquilla) y exploración intercultural (Conectados con el Mundo).")]
+        ],
+        phases: [
+          [B("Phase 1: Philosophical Foundations", "Fase 1: Fundamentos filosóficos"), B("~30 minutes", "~30 minutos"), B("Neuroconstructivism & the image of the child; how early affective experiences shape neural architecture.", "Neuroconstructivismo y la imagen de la niña y el niño; cómo las experiencias afectivas tempranas dan forma a la arquitectura neural.")],
+          [B("Phase 2: Visible Thinking & Ateliers", "Fase 2: Pensamiento visible y ateliers"), B("~45 minutes", "~45 minutos"), B("Experiential trial of See-Think-Wonder using classroom artifacts; mapping the setup of the five ateliers.", "Prueba experiencial de Veo-Pienso-Me pregunto con artefactos del aula; mapeo del montaje de los cinco ateliers.")],
+          [B("Phase 3: Portfolio & Implementation", "Fase 3: Portafolio e implementación"), B("~45 minutes", "~45 minutos"), B("Designing qualitative evaluation portfolios, monthly self-portrait tracking panels, and family engagement protocols.", "Diseño de portafolios de evaluación cualitativa, paneles de seguimiento de autorretratos mensuales y protocolos de participación familiar.")]
+        ],
+        materials: [
+          B("Modelo Pedagógico Happy Time presentation; cardboard routine displays; monthly self-portrait samples; photo documentation boards", "Presentación del Modelo Pedagógico Happy Time; carteles de rutinas; muestras de autorretratos mensuales; tableros de documentación fotográfica"),
+          B("Ritchhart, Church & Morrison (2011), Making Thinking Visible; Edwards, Gandini & Forman (2011), The Hundred Languages of Children", "Ritchhart, Church y Morrison (2011), Making Thinking Visible; Edwards, Gandini y Forman (2011), The Hundred Languages of Children")
+        ],
+        integration: []
+      }
+    ]
+  }
+];
+
+let lang = (function () {
+  try { return localStorage.getItem("catalog-lang") || "en"; } catch (e) { return "en"; }
+})();
+let strandFilter = "all";
+let query = "";
+const openCards = new Set();
+
+const t = (o) => (o && typeof o === "object" ? (o[lang] || o.en) : o);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function matches(w) {
+  if (!query) return true;
+  const hay = [t(w.title), t(w.desc), t(w.audience), t(w.format), t(w.code)]
+    .concat((w.outcomes || []).map(t))
+    .concat((w.tools || []).flat().map(t))
+    .join(" ").toLowerCase();
+  return hay.includes(query.toLowerCase());
+}
+
+function strandShort(w) {
+  const s = STRANDS.find((st) => st.workshops.includes(w));
+  return t(s.title).split(":")[0];
+}
+
+function cardHTML(w) {
+  const u = UI[lang];
+  const isOpen = openCards.has(w.code);
+  const list = (arr) => `<ul>${arr.map((x) => `<li>${esc(t(x))}</li>`).join("")}</ul>`;
+  const tbd = (x) => (x ? esc(t(x)) : esc(u.tbd));
+
+  const toolsTable = w.tools.length
+    ? `<div class="table-wrap"><table><thead><tr><th>${u.toolCol}</th><th>${u.theoryCol}</th><th>${u.appCol}</th></tr></thead><tbody>
+        ${w.tools.map(([a, b, c]) => `<tr><td><strong>${esc(t(a))}</strong></td><td>${esc(t(b))}</td><td>${esc(t(c))}</td></tr>`).join("")}
+       </tbody></table></div>`
+    : "";
+
+  const phases = w.phases.length
+    ? w.phases.map(([n, r, a]) => `<div class="phase"><strong>${esc(t(n))}</strong> <span>(${esc(t(r))})</span><br>${esc(t(a))}</div>`).join("")
+    : "";
+  const files = w.code === "1.1" ? [
+    {name:B("Facilitator slides","Presentación para facilitadores"),info:B("67 slides · 54 MB","67 diapositivas · 54 MB"),kind:"PowerPoint",url:"materials/1-1/systems-intelligence-slides",split:true},
+    {name:B("Facilitator guide","Guía para facilitadores"),info:B("Session agenda, activities and resources","Agenda, actividades y recursos de la sesión"),kind:"Word",url:"materials/1-1/facilitator-guide.docx",spanishUrl:"materials/1-1/facilitator-guide-es.docx",download:true},
+    {name:B("Explanatory iceberg","Iceberg explicativo"),info:B("Worksheet for exploring an event and its underlying causes","Hoja de trabajo para explorar un evento y sus causas subyacentes"),kind:"PDF",url:"materials/1-1/iceberg-explanatory.pdf",spanishUrl:"materials/1-1/iceberg-explanatory-es.docx"},
+    {name:B("Aspirational iceberg","Iceberg aspiracional"),info:B("Worksheet for developing a vision for change","Hoja de trabajo para desarrollar una visión de cambio"),kind:"PDF",url:"materials/1-1/iceberg-aspirational.pdf",spanishUrl:"materials/1-1/iceberg-aspirational-es.docx"},
+    {name:B("Picture books and compassionate systems change","Libros ilustrados y cambio sistémico compasivo"),info:B("Handout by Shirley Giroux","Material de Shirley Giroux"),kind:"PDF",url:"materials/1-1/picture-books-handout.pdf",spanishUrl:"materials/1-1/picture-books-es.docx"}
+  ] : w.code === "1.2" ? [
+    {name:B("Facilitator guide","Guía para facilitadores"),info:B("Workshop activities, learning goals and materials","Actividades, metas de aprendizaje y materiales del taller"),kind:"Word",url:"materials/1-2/facilitator-guide.docx",englishUrl:"materials/1-2/facilitator-guide-en.docx",download:true},
+    {name:B("Healthy Living Practices slides","Presentación de prácticas de vida saludable"),info:B("19 slides","19 diapositivas"),kind:"PowerPoint",url:"materials/1-2/healthy-living-slides-fxrll.pptx",download:true}
+  ] : w.code === "2.2" ? [
+    {name:B("Facilitator guide","Guía para facilitadores"),info:B("Workshop overview, goals and activities","Resumen, objetivos y actividades del taller"),kind:"Word",url:"materials/2-2/facilitator-guide.docx",englishUrl:"materials/2-2/facilitator-guide-en.docx",download:true},
+    {name:B("Child development theories in action","Teorías del desarrollo infantil en acción"),info:B("Extended facilitator guide, from pedagogical thinking to everyday practice","Guía ampliada: del pensamiento pedagógico a la práctica cotidiana"),kind:"Word",url:"materials/2-2/child-development-theories.docx",englishUrl:"materials/2-2/child-development-theories-en.docx",download:true},
+    {name:B("Workshop supplement","Complemento del taller"),info:B("Overview of child development theorists","Resumen de los teóricos del desarrollo infantil"),kind:"Word",url:"materials/2-2/workshop-supplement.docx",englishUrl:"materials/2-2/workshop-supplement-en.docx",download:true},
+    {name:B("History of childhood presentation","Presentación sobre la historia de la infancia"),info:B("Workshop slide deck","Presentación para el taller"),kind:"PowerPoint",url:"materials/2-2/history-of-childhood.ppt",download:true}
+  ] : w.code === "2.4" ? [
+    {name:B("Facilitator guide","Guía para facilitadores"),info:B("Session overview, learning goals and resources","Resumen, metas de aprendizaje y recursos de la sesión"),kind:"Word",url:"materials/2-4/facilitator-guide.docx",download:true},
+    {name:B("Early Years toolkit","Herramientas para primera infancia"),info:B("Project frameworks, templates and inquiry prompts","Marcos de proyecto, plantillas y preguntas para la indagación"),kind:"Word",url:"materials/2-4/early-years-toolkit.docx",download:true},
+    {name:B("Documentation and assessment presentation","Presentación sobre documentación y evaluación"),info:B("21 pages · optimized PDF","21 páginas · PDF optimizado"),kind:"PDF",url:"materials/2-4/documentation-and-assessment.pdf",download:true}
+  ] : [];
+  if (w.code === "1.1" && lang === "es") {
+    for (const f of files) if (f.spanishUrl) {
+      f.url = f.spanishUrl;
+      f.kind = "Word";
+      f.download = true;
+      f.spanish = true;
+    }
+  }
+  if ((w.code === "1.2" || w.code === "2.2") && lang === "en") {
+    for (const f of files) if (f.englishUrl) { f.url = f.englishUrl; f.english = true; }
+  }
+  const fileLanguage = (w.code === "1.2" || w.code === "2.2") ? (lang === "es" ? "Español" : "Spanish") : (lang === "es" ? "Inglés" : "English");
+  const fileNote = w.code === "2.2" ? (lang === "es" ? "Los documentos están disponibles en español e inglés. La presentación está disponible en español." : "The documents are available in English and Spanish. The presentation is in Spanish.") : w.code === "1.2" ? (lang === "es" ? "La guía está disponible en español e inglés. La presentación está disponible en español." : "The facilitator guide is available in English and Spanish. The presentation is in Spanish.") : w.code === "1.1" ? (lang === "es" ? "Las guías y los materiales están disponibles en español. La presentación está disponible en inglés." : "The guides and handouts are available in English and Spanish; the presentation is in English. Choose Español above for the Spanish files.") : (w.code === "1.2" || w.code === "2.2") ? (lang === "es" ? "Los archivos están disponibles en español." : "These files are available in Spanish.") : (lang === "es" ? "Los archivos están disponibles en inglés." : "These files are available in English.");
+  const fileCards = files.length ? `<p class="files-note">${fileNote}</p><div class="workshop-files">${files.map(f => `<div class="workshop-file"><span class="workshop-file-kind">${esc(f.kind)} · ${esc(f.english ? "English" : f.spanish ? "Español" : fileLanguage)}</span><h5>${esc(t(f.name))}</h5><p>${esc(t(f.info))}</p>${f.split ? `<button type="button" class="slide-download" data-base="${esc(f.url)}" data-parts="${f.parts || 3}" data-filename="${esc(f.filename || 'systems-intelligence-slides.pptx')}" data-mime="${esc(f.mime || 'application/vnd.openxmlformats-officedocument.presentationml.presentation')}">${lang === "es" ? "Descargar" : "Download"}</button><span class="download-status" role="status" aria-live="polite"></span>` : `<a href="${esc(f.url)}" ${f.download ? "download" : 'target="_blank" rel="noopener noreferrer"'}>${f.download ? (lang === "es" ? "Descargar" : "Download") : (lang === "es" ? "Ver documento" : "View document")}</a>`}</div>`).join("")}</div>` : "";
+  const workshopLinks = w.code === "1.2" ? `<ul><li><a href="https://padlet.com/stivendavid1017/taller-bienestar-qs8zw2ti5s1njnlz" target="_blank" rel="noopener noreferrer">${lang === "es" ? "Tablero colaborativo del taller (Padlet)" : "Workshop discussion board (Padlet)"}</a></li><li><a href="https://www.youtube.com/watch?v=MCGNdodJ7ws" target="_blank" rel="noopener noreferrer">${lang === "es" ? "Video sobre el desarrollo integral en la primera infancia" : "Video on early childhood development"}</a></li></ul>` : "";
+
+  return `
+    <article class="card ${isOpen ? "open" : ""}" data-code="${w.code}">
+      <div class="code">${esc(w.code)} · ${esc(strandShort(w))}</div>
+      <h3>${esc(t(w.title))}</h3>
+      <p class="meta"><strong>${u.format}:</strong> ${tbd(w.format)}</p>
+      <p class="desc">${esc(t(w.desc))}</p>
+      <button class="toggle" data-code="${w.code}">${isOpen ? u.hide : u.show}</button>
+      <div class="details">
+        <div class="two-col">
+          <div class="info-block"><strong>${u.audience}</strong>${tbd(w.audience)}</div>
+          <div class="info-block"><strong>${u.authors}</strong>${tbd(w.authors)}</div>
+          <div class="info-block"><strong>${u.format}</strong>${tbd(w.format)}</div>
+        </div>
+        <h4>${u.outcomes}</h4>
+        ${w.outcomes.length ? list(w.outcomes) : `<p>${u.tbd}</p>`}
+        ${w.tools.length ? `<h4>${u.tools}</h4>${toolsTable}` : ""}
+        ${phases ? `<h4>${u.phases}</h4>${phases}` : ""}
+        ${files.length || w.materials.length ? `<h4>${u.materials}</h4>${fileCards}${workshopLinks}${w.materials.length ? list(w.materials) : ""}` : ""}
+        ${w.integration.length ? `<h4>${u.integration}</h4>${list(w.integration)}` : ""}
+      </div>
+    </article>`;
+}
+
+function render() {
+  const u = UI[lang];
+  document.documentElement.lang = lang;
+  document.title = u.title;
+  document.getElementById("pageTitle").textContent = u.title;
+  document.getElementById("pageSummary").textContent = u.summary;
+  document.getElementById("introSummary").textContent = u.readMore;
+  document.getElementById("pageLead").innerHTML = u.lead.map((p) => `<p>${esc(p)}</p>`).join("");
+  document.getElementById("search").placeholder = u.search;
+  document.getElementById("footer").textContent = u.footer;
+
+  document.getElementById("btn-en").classList.toggle("active", lang === "en");
+  document.getElementById("btn-es").classList.toggle("active", lang === "es");
+  document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en");
+  document.getElementById("btn-es").setAttribute("aria-pressed", lang === "es");
+
+  const filters = document.getElementById("filters");
+  filters.innerHTML =
+    `<button data-strand="all" class="${strandFilter === "all" ? "active" : ""}">${u.all}</button>` +
+    STRANDS.map((s) => `<button data-strand="${s.id}" class="${strandFilter === s.id ? "active" : ""}">${esc(t(s.title).split(":")[0])}</button>`).join("");
+
+  const catalog = document.getElementById("catalog");
+  let html = "";
+  STRANDS.forEach((s) => {
+    if (strandFilter !== "all" && strandFilter !== s.id) return;
+    const ws = s.workshops.filter(matches);
+    if (!ws.length) return;
+    html += `
+      <section class="strand" data-strand="${esc(s.id)}">
+        <div class="strand-head">
+          <h2>${esc(t(s.title))}</h2>
+          <p>${esc(t(s.intro))}</p>
+        </div>
+        <div class="grid">${ws.map(cardHTML).join("")}</div>
+      </section>`;
+  });
+  catalog.innerHTML = html || `<div class="empty">${u.noResults}</div>`;
+}
+
+document.getElementById("btn-en").addEventListener("click", () => setLang("en"));
+document.getElementById("btn-es").addEventListener("click", () => setLang("es"));
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("catalog-lang", l); } catch (e) {}
+  render();
+}
+
+document.getElementById("filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-strand]");
+  if (!btn) return;
+  strandFilter = btn.dataset.strand;
+  render();
+});
+
+document.getElementById("search").addEventListener("input", (e) => {
+  query = e.target.value.trim();
+  render();
+});
+
+document.getElementById("catalog").addEventListener("click", async (e) => {
+  const button = e.target.closest("button.slide-download");
+  if (!button || button.disabled) return;
+  const status = button.nextElementSibling;
+  const spanish = lang === "es";
+  button.disabled = true;
+  status.textContent = spanish ? "Preparando el archivo…" : "Preparing the file…";
+  try {
+    const parts = [];
+    for (let i = 1; i <= Number(button.dataset.parts); i++) {
+      const response = await fetch(button.dataset.base + ".part" + i);
+      if (!response.ok) throw new Error("Download failed");
+      parts.push(await response.blob());
+    }
+    const blob = new Blob(parts, {type:button.dataset.mime});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = button.dataset.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = spanish ? "Descarga iniciada." : "Download started.";
+  } catch (_) {
+    status.textContent = spanish ? "No se pudo descargar. Inténtalo de nuevo." : "Download failed. Please try again.";
+  } finally { button.disabled = false; }
+});
+
+document.getElementById("catalog").addEventListener("click", (e) => {
+  const btn = e.target.closest("button.toggle");
+  if (!btn) return;
+  const code = btn.dataset.code;
+  openCards.has(code) ? openCards.delete(code) : openCards.add(code);
+  render();
+});
+
+render();
+</script>
+<script src="../hub-language.js"></script></body>
+</html>

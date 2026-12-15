@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curriculum Catalog · Catálogo de planes de estudio</title>
+<style>
+  :root { --red:#A31F34; --ink:#1d1d1d; --muted:#5b5b5b; --line:#e3e3e3; --bg:#fafaf8; --side:#f1efec; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { background:var(--red); color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .hub-link { color:#fff; text-decoration:none; font-size:.9rem; }
+  .hub-link:hover { text-decoration:underline; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .lang button { background:transparent; color:#fff; border:1px solid #fff; padding:4px 12px; cursor:pointer; font-size:.9rem; }
+  .lang button.active { background:#fff; color:var(--red); }
+  .layout { display:grid; grid-template-columns:280px 1fr; min-height:calc(100vh - 60px); }
+  nav { background:var(--side); border-right:1px solid var(--line); padding:20px 16px; }
+  nav input { width:100%; padding:8px 10px; border:1px solid #bbb; border-radius:4px; margin-bottom:16px; font-size:.95rem; }
+  nav h2 { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:18px 0 6px; }
+  nav ul { list-style:none; padding:0; margin:0; }
+  nav li a { display:flex; align-items:center; gap:8px; padding:7px 10px; color:var(--ink); text-decoration:none; border-radius:4px; font-size:.93rem; }
+  nav li a:hover { background:#e7e3de; }
+  nav li a.active { background:var(--red); color:#fff; }
+  nav .dot { width:10px; height:10px; border-radius:50%; flex:0 0 10px; background:var(--accent); }
+  nav .pending { color:var(--muted); font-size:.78rem; display:block; }
+  main { padding:32px 40px; max-width:1040px; }
+  h2.page { font-size:1.6rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .crumb { font-size:.85rem; color:var(--muted); margin-bottom:10px; }
+  .crumb a { color:var(--red); }
+  .card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; margin-top:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-top:4px solid var(--accent, var(--red)); padding:16px; border-radius:4px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; }
+  .card:hover { box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .card h3 { margin:0 0 6px; font-size:1.05rem; }
+  .card p { margin:0; color:var(--muted); font-size:.9rem; }
+  .card .count { margin-top:auto; padding-top:10px; font-size:.8rem; font-weight:600; color:var(--accent); }
+  .card.future { border-top-style:dashed; }
+  .card.future .count { color:var(--muted); font-weight:400; font-style:italic; }
+  .area-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; margin-top:20px; }
+  .area-card { background:#fff; border:1px solid var(--line); border-left:6px solid var(--accent); padding:18px; border-radius:6px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; min-height:200px; }
+  .area-card:hover { box-shadow:0 3px 10px rgba(0,0,0,.09); }
+  .area-card .num { font-size:.75rem; font-weight:700; color:var(--accent); letter-spacing:.06em; text-transform:uppercase; }
+  .area-card h3 { margin:4px 0 8px; font-size:1.1rem; line-height:1.3; }
+  .area-card .name-alt { font-size:.9rem; color:var(--muted); margin:-4px 0 8px; font-style:italic; }
+  .area-card p { margin:0; color:var(--muted); font-size:.9rem; }
+  .area-card .foot { margin-top:auto; padding-top:12px; font-size:.82rem; font-weight:600; color:var(--accent); }
+  .area-card.pending .foot { color:var(--muted); font-weight:400; font-style:italic; }
+  section.block { margin-top:28px; }
+  section.block h3 { font-size:1.1rem; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  ul.dq li, ul.outcomes li { margin-bottom:4px; }
+  .activity { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent, var(--red)); padding:16px 18px; margin-bottom:16px; border-radius:4px; }
+  .activity h4 { margin:0 0 6px; font-size:1.02rem; }
+  .meta { font-size:.87rem; color:var(--muted); margin-bottom:8px; }
+  .younger { background:#f4f8f5; border-left:3px solid #6a9c7f; padding:8px 12px; font-size:.9rem; margin:8px 0; }
+  .label { font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:10px 0 3px; }
+  .activity ol { margin:4px 0 0; padding-left:20px; }
+  .activity ol li { margin-bottom:3px; }
+  .activity ul.res { margin:0; padding-left:20px; font-size:.92rem; }
+  .pedagogy { margin-top:10px; border-top:1px dashed var(--line); padding-top:8px; }
+  .pedagogy-list { margin:4px 0 0; padding-left:20px; font-size:.88rem; color:var(--muted); }
+  .pedagogy-list li { margin-bottom:3px; }
+  .pedagogy-list strong { color:var(--ink); }
+  .note { background:#fff6e0; border-left:4px solid #d9a400; padding:10px 14px; font-size:.9rem; }
+  .empty { color:var(--muted); font-style:italic; }
+  @media (max-width:800px){ .layout{grid-template-columns:1fr;} nav{border-right:none;border-bottom:1px solid var(--line);} main{padding:20px;} }
+
+  /* Match the resource hub's clean white canvas and vivid accent colors. */
+  :root { --red:#001ae2; --ink:#171717; --muted:#555b61; --line:#dcdfe3; --bg:#fff; --side:#f6f8fa; }
+  body { font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16px; }
+  .site-nav { background:#fff; color:var(--ink); border-bottom:1px solid var(--line); padding:24px max(5%,24px); display:flex; justify-content:space-between; align-items:center; gap:24px; }
+  .brand { font-weight:700; text-decoration:none; font-size:1rem; }
+  .site-links { display:flex; gap:24px; flex-wrap:wrap; }
+  .site-links a { color:var(--ink); font-size:.9rem; text-decoration:none; }
+  .site-links a:hover,.site-links a[aria-current] { color:var(--red); }
+  header { background:#fff; color:var(--ink); padding:42px max(5%,24px) 28px; border-bottom:1px solid var(--line); }
+  .hub-link { color:var(--red); font-size:.9rem; }
+  header h1 { flex:1 1 100%; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:600; line-height:1.05; letter-spacing:-.045em; order:2; }
+  .lang { margin-left:auto; }
+  .lang button { color:var(--ink); border:1px solid var(--ink); border-radius:30px; padding:8px 14px; font-size:.875rem; }
+  .lang button.active { background:var(--ink); color:#fff; }
+  .layout { max-width:1600px; margin:auto; grid-template-columns:280px minmax(0,1fr); }
+  nav { background:#fff; padding:32px 22px 32px max(22px,calc((100vw - 1440px)/2)); }
+  nav input { border:1px solid #aeb5bd; padding:12px; font:inherit; }
+  nav h2 { font-size:.8rem; }
+  nav li a { font-size:.95rem; padding:10px; }
+  nav li a:hover { background:#f1f3f8; }
+  nav li a.active { background:#001ae2; color:#fff; }
+  main { max-width:1120px; padding:48px clamp(24px,4vw,64px) 80px; }
+  h2.page { font-size:clamp(2rem,3vw,3rem); line-height:1.1; letter-spacing:-.035em; font-weight:600; margin-bottom:14px; }
+  .sub { font-size:1.05rem; max-width:720px; line-height:1.6; }
+  .area-grid,.card-grid { gap:20px; margin-top:32px; }
+  .area-card,.card { border:1px solid var(--line); border-top:6px solid var(--accent,#001ae2); border-radius:0; padding:25px; min-height:220px; transition:transform .15s,box-shadow .15s; }
+  .area-card:hover,.card:hover { transform:translateY(-3px); box-shadow:0 8px 22px #00000010; }
+  .area-card h3,.card h3 { font-size:1.3rem; letter-spacing:-.02em; margin:8px 0 12px; }
+  .area-card p,.card p { font-size:1rem; line-height:1.55; }
+  .area-card .foot,.card .count { color:var(--ink); font-size:.875rem; }
+  .activity { border-left-color:var(--accent,#001ae2); border-radius:0; padding:24px; }
+  .activity h4 { font-size:1.2rem; }
+  section.block h3 { font-size:1.3rem; padding-bottom:12px; }
+  .younger { background:#eef7f7; }
+  :focus-visible { outline:3px solid #001ae2; outline-offset:3px; }
+  @media(max-width:800px) { .site-nav { align-items:flex-start; flex-direction:column; } .site-links { gap:12px 18px; } header { padding:32px 24px; } .layout { grid-template-columns:1fr; } nav { padding:24px; border-right:0; border-bottom:1px solid var(--line); } main { padding:36px 24px 64px; } }
+
+  /* Bright, graphic color blocks echo the pK–12-inspired hub palette. */
+  @font-face { font-family:HubInter; src:url('../assets/framerusercontent.com/assets/syRNPWzAMIrcJ3wIlPIP43KjQs.woff2') format('woff2'); font-weight:700; font-display:swap; }
+  body { font-family:Inter,Arial,sans-serif; color:#161616; }
+  .site-nav { border-bottom:2px solid #171717; }
+  .brand { font-family:HubInter,Inter,Arial,sans-serif; font-weight:700; }
+  header { background:#ffc105; border-bottom:0; padding-top:45px; padding-bottom:48px; }
+  header h1 { font-family:HubInter,Inter,Arial,sans-serif; font-size:clamp(3rem,6vw,5.5rem); letter-spacing:-.045em; max-width:1000px; }
+  .hub-link { color:#171717; text-decoration:underline; text-underline-offset:4px; }
+  .lang button { background:transparent; border:2px solid #171717; color:#171717; font-weight:600; }
+  .lang button.active { background:#171717; color:#fff; }
+  nav { background:#fff; border-right:1px solid #d5d5d5; }
+  nav input { border:2px solid #171717; border-radius:0; }
+  nav li a { border-radius:0; }
+  nav li a.active { background:#001ae2; color:#fff; }
+  nav .dot { background:#171717; }
+  main { background:#fff; }
+  h2.page { font-family:HubInter,Inter,Arial,sans-serif; font-size:clamp(2.2rem,4vw,3.5rem); }
+  .area-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+  .area-card { border:0; border-radius:0; background:#00ddd2; min-height:260px; padding:28px; }
+  .area-card:nth-child(4n+2) { background:#ffc105; }
+  .area-card:nth-child(4n+3) { background:#78dd51; }
+  .area-card:nth-child(4n+4) { background:#dde8ff; }
+  .area-card .num { display:none; }
+  .area-card h3,.card h3 { font-family:HubInter,Inter,Arial,sans-serif; font-weight:700; font-size:1.4rem; line-height:1.2; }
+  .area-card .name-alt,.area-card p,.area-card .foot,.area-card.pending .foot { color:#202020; }
+  .area-card .foot { border-top:1px solid #171717; margin-top:auto; padding-top:14px; }
+  .card { border:1px solid #bfc4c8; border-top:5px solid #001ae2; border-radius:0; }
+  .card.future { border-top-style:dashed; }
+  .card .count { color:#001ae2; }
+  .activity { border-left:5px solid #001ae2; }
+  .younger { background:#e2f8f5; border-left-color:#00a69f; }
+  .note { background:#fff0b8; border-left-color:#ffc105; }
+  .crumb a,.site-links a:hover,.site-links a[aria-current] { color:#001ae2; }
+  @media(max-width:800px) { header { padding:32px 24px 40px; } nav { border-right:0; } }
+
+
+  /* Original catalog cards, with the hub palette on their accents. */
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  nav .dot { background:var(--accent); }
+  .area-grid { grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; margin-top:20px; }
+  .area-card,.area-card:nth-child(n) { background:#fff; border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:6px; padding:18px; min-height:200px; transform:none; }
+  .area-card:hover { transform:none; box-shadow:0 3px 10px rgba(0,0,0,.09); }
+  .area-card .num { display:inline; font-size:.75rem; font-weight:700; color:#343434; letter-spacing:.06em; }
+  .area-card h3 { font-family:inherit; font-size:1.1rem; line-height:1.3; letter-spacing:normal; margin:4px 0 8px; }
+  .area-card .name-alt { font-size:.9rem; color:var(--muted); margin:-4px 0 8px; }
+  .area-card p { font-size:.9rem; color:var(--muted); line-height:inherit; }
+  .area-card .foot { border:0; margin-top:auto; padding-top:12px; font-size:.82rem; font-weight:600; color:#343434; }
+  .area-card.pending .foot { color:var(--muted); font-weight:400; }
+  .card-grid { grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; margin-top:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:4px; padding:16px; min-height:0; transform:none; }
+  .card:hover { transform:none; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .card h3 { font-family:inherit; font-size:1.05rem; letter-spacing:normal; margin:0 0 6px; }
+  .card p { font-size:.9rem; line-height:inherit; }
+  .card .count { padding-top:10px; font-size:.8rem; color:#343434; }
+  .activity { border-left:4px solid var(--accent); padding:16px 18px; border-radius:4px; }
+  @media(max-width:400px) { .area-grid,.card-grid { grid-template-columns:minmax(0,1fr); } }
+
+
+  /* Match the hub navigation and align the catalog heading with its content. */
+  .site-nav { box-sizing:border-box; width:100%; max-width:1200px; margin:auto; padding:28px 48px; min-height:112px; gap:36px; border:0; display:flex; justify-content:flex-start; align-items:center; }
+  .site-nav .brand { flex:0 0 285px; font-family:Inter,Arial,sans-serif; font-size:1rem; font-weight:600; }
+  .site-links { display:flex; flex:1; align-items:center; flex-wrap:wrap; gap:22px; padding:0; background:transparent; border:0; }
+  .site-links a { color:#171717; display:inline-flex; gap:8px; align-items:center; white-space:nowrap; font-size:.9rem; font-weight:400; }
+  .site-links a:before { content:""; width:10px; height:10px; flex:0 0 10px; border-radius:50%; background:#ff1423; }
+  .site-links a:nth-child(2):before { background:#001ae2; }
+  .site-links a:nth-child(3):before { background:#00ddd2; }
+  .site-links a:nth-child(4):before { background:#ffc105; }
+  .site-links a:nth-child(5):before { background:#78dd51; }
+  .site-links a[aria-current] { color:#171717; }
+  header { position:relative; max-width:1600px; margin:auto; box-sizing:border-box; display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; padding:32px clamp(24px,4vw,64px) 35px calc(280px + clamp(24px,4vw,64px)); gap:20px; }
+  header h1 { order:3; flex:0 0 100%; margin:0; text-align:left; }
+  .lang { order:2; margin-left:auto; }
+  .hub-link { order:1; }
+  @media(max-width:800px) { .site-nav { padding:24px; min-height:0; align-items:flex-start; flex-direction:column; gap:18px; } .site-nav .brand { flex:auto; } .site-links { width:100%; gap:12px 18px; } header { padding:32px 24px; } }
+
+
+  /* Palette sampled from the supplied pK–12 screenshots. */
+  .site-links a:nth-child(1):before { background:#ff1423; }
+  .site-links a:nth-child(2):before { background:#1666ff; }
+  .site-links a:nth-child(3):before { background:#00ddcc; }
+  .site-links a:nth-child(4):before { background:#ffc000; }
+  .site-links a:nth-child(5):before { background:#7ddd4d; }
+  .site-links a { font-weight:700; }
+  .lang button { border:2px solid #001ae2; color:#111; font-weight:700; }
+  .lang button.active { background:#001ae2; color:white; }
+  h2.page:after { content:""; display:block; width:54px; height:5px; border-radius:4px; background:#001ae2; margin-top:14px; }
+  .area-card,.area-card:nth-child(n),.card { background:#fff; }
+  .area-card .num,.area-card .foot,.card .count { color:#222; }
+
+
+/* Page introduction and content share the same grid. */
+header { width:100%; max-width:none; background:#dde8ff; border:0; padding:38px max(24px,calc((100vw - 1440px)/2 + 48px)) 48px; display:grid; grid-template-columns:240px minmax(0,1fr) auto; align-items:center; column-gap:40px; row-gap:20px; }
+header .hub-link { grid-column:1; grid-row:1; order:unset; color:#111; font-size:.85rem; font-weight:700; text-transform:uppercase; text-decoration:none; }
+header h1 { grid-column:2; grid-row:2; order:unset; font-size:clamp(2.8rem,5vw,4.5rem); max-width:none; line-height:1.08; }
+header h1:after { content:""; display:block; width:60px; height:6px; margin-top:16px; background:#001ae2; border-radius:4px; }
+header .lang { grid-column:3; grid-row:1; order:unset; margin:0; display:flex; gap:6px; }
+.layout { max-width:1440px; margin:auto; grid-template-columns:240px minmax(0,1fr); gap:40px; padding:0 48px; }
+.layout > nav { padding:40px 0; border:0; background:#fff; }
+.layout > main { padding:40px 0 80px; max-width:none; min-width:0; }
+nav li a { padding:10px; }
+.area-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
+.area-card .num { color:#333; }
+@media(max-width:900px) { header { padding:28px 24px 40px; grid-template-columns:1fr auto; gap:20px; } header .hub-link { grid-column:1; grid-row:1; } header .lang { grid-column:2; grid-row:1; } header h1 { grid-column:1 / -1; grid-row:2; } .layout { grid-template-columns:1fr; padding:0 24px; gap:0; } .layout > nav { padding:24px 0; border-bottom:1px solid #ddd; } .layout > main { padding:32px 0 64px; } }
+
+
+header .lang { display:none; }
+header h1 { font-family:Inter,Arial,sans-serif; font-weight:600; letter-spacing:-.035em; }
+h2.page { font-family:Inter,Arial,sans-serif; font-weight:600; }
+.area-card h3,.card h3,.activity h4 { font-family:Inter,Arial,sans-serif; font-weight:600; }
+
+/* Align the heading with the search and sidebar at every width. */
+header h1 { grid-column:1 / -1; }
+
+/* Align the title, search and sidebar labels at the shared left margin. */
+.layout > nav li a { padding-left:0; }
+.layout > nav input, .layout > nav h2, .layout > nav ul { margin-left:0; }
+</style>
+<link rel="stylesheet" href="../hub-header.css"></head>
+<body>
+<div class="hub-top"><div class="hub-top-inner"><a class="hub-top-brand" href="../">early childhood<br>resource hub</a><nav class="hub-top-nav" aria-label="Site navigation"><a href="../curriculum/" style="--dot:#ed1b2f" aria-current="page">Curriculum</a><a href="../professional-development/" style="--dot:#1666ff">Professional development</a><a href="../site-visits/" style="--dot:#00cfc3">Site visits</a><a href="../whitepaper/" style="--dot:#f5b900">Whitepaper</a><a href="../resources/" style="--dot:#76d84c">Resources</a></nav><div class="hub-language" role="group" aria-label="Language"><button type="button" data-hub-lang="en">English</button><button type="button" data-hub-lang="es">Español</button></div></div></div>
+<header>
+  <a class="hub-link" href="../">Back to the hub</a>
+  <h1 id="site-title"></h1>
+  <div class="lang">
+    <button data-lang="en">English</button>
+    <button data-lang="es">Español</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav>
+    <input id="search" type="search">
+    <h2 id="nav-areas-label"></h2>
+    <ul id="nav-list"></ul>
+  </nav>
+  <main id="main"></main>
+</div>
+<script src="extra-projects.js"></script>
+<script src="our-senses.js"></script>
+<script src="rhythms.js"></script>
+<script src="caring.js"></script>
+<script src="patterns.js"></script>
+<script src="design.js"></script>
+<script src="construction.js"></script>
+<script src="communities.js"></script>
+<script src="storytelling-projects.js"></script>
+<script src="storytelling.js"></script>
+<script src="unplaced-projects.js"></script>
+<script>
+  const UI = {
+  en: { title:"Curriculum Catalog", areas:"Areas of Early Learning", projects:"Projects", activities:"Activities", ages:"Ages", goals:"Goals", resources:"Resources", steps:"Steps", younger:"Younger children", driving:"Driving questions", outcomes:"Learning outcomes", pedagogy:"Pedagogical approach", pending:"Content coming in next pass", forFuture:"For future development", forFuturePage:"This project is listed for future development. Driving questions and activities will be added in a later pass.", projectPending:"Driving questions and activities are coming in the next pass.", results:"Search results", none:"No matches.", home:"Home", homeSub:"Choose an area of early learning to explore its projects.", projectCount:n => n === 1 ? "1 project" : n + " projects", builtCount:(b,n) => b + " of " + n + " projects with activities", descPending:"Description coming soon", searchPh:"Search projects…", activityCount:n => n === 1 ? "1 activity" : n + " activities" },
+  es: { title:"Catálogo de planes de estudio", areas:"Áreas de Aprendizaje Temprano", projects:"Proyectos", activities:"Actividades", ages:"Edades", goals:"Objetivos", resources:"Recursos", steps:"Pasos", younger:"Niños pequeños", driving:"Preguntas clave", outcomes:"Resultados de aprendizaje", pedagogy:"Enfoque pedagógico", pending:"Contenido en la siguiente etapa", forFuture:"Para desarrollo futuro", forFuturePage:"Este proyecto está previsto para desarrollo futuro. Las preguntas clave y las actividades se agregarán en una etapa posterior.", projectPending:"Las preguntas clave y las actividades se agregarán en la siguiente etapa.", results:"Resultados de búsqueda", none:"No hay coincidencias.", home:"Inicio", homeSub:"Elige un área de aprendizaje temprano para explorar sus proyectos.", projectCount:n => n === 1 ? "1 proyecto" : n + " proyectos", builtCount:(b,n) => b + " de " + n + " proyectos con actividades", descPending:"Descripción próximamente", searchPh:"Buscar proyectos…", activityCount:n => n === 1 ? "1 actividad" : n + " actividades" }
+};
+
+const AREAS_BASE = [
+  { id:"our-senses", color:"#ed1b2f", name:{en:"Our Senses", es:"Nuestros Sentidos"}, description:{en:"Children engage with the world through sound, light, texture, taste, and movement, using sensory experiences to interpret and explore themselves and their environments.", es:"Los niños interactúan con el mundo a través del sonido, la luz, la textura, el gusto y el movimiento, utilizando experiencias sensoriales para interpretar y explorar tanto a sí mismos como sus entornos."}, outcomes:{en:["Enhances self-awareness of emotions and senses","Supports learning across disciplines by promoting learning through different ways of experiencing the world","Grounds children in their physical and social environments"], es:["Potencia la autoconciencia de emociones y sentidos","Apoya el aprendizaje interdisciplinario al promover experiencias diversas del mundo","Conecta a los niños con sus entornos físicos y sociales"]} },
+  { id:"rhythms", color:"#1666ff", name:{en:"Rhythms of Everyday Life", es:"Ritmos de la vida cotidiana"}, description:{en:"Children find meaning in routines, rituals, and practical tasks, developing autonomy, care, and responsibility through daily actions.", es:"Los niños encuentran sentido en las rutinas, los rituales y las tareas prácticas, desarrollando autonomía, cuidado y responsabilidad a través de las acciones cotidianas."}, outcomes:{en:["Builds autonomy, emotional resilience, and social responsibility","Connects health, practical life, and social-emotional learning through repetition, imitation, and role play","Anchors learning in shared rituals, practices, and real-life contexts"], es:["Desarrolla la autonomía, la resiliencia emocional y la responsabilidad social","Conecta la salud, la vida práctica y el aprendizaje socioemocional a través de la repetición, la imitación y el juego de roles","El aprendizaje se basa en rituales, prácticas y contextos de la vida real compartidos"]} },
+  { id:"caring", color:"#00b9ae", name:{en:"Caring for Our World", es:"Cuidando nuestro mundo"}, description:{en:"Children learn to understand and respect nature, caring for living systems through observation, exploration, and acts of stewardship.", es:"Los niños aprenden a comprender y respetar la naturaleza, cuidando los sistemas vivos a través de la observación, la exploración y acciones de protección del medio ambiente."}, outcomes:{en:["Supports empathy, responsibility, and emotional connection to nature.","Integrates science, geography, sustainability, and ethics through inquiry and play.","Encourages stewardship and collective care of environments."], es:["Fomenta la empatía, la responsabilidad y la conexión emocional con la naturaleza.","Integra la ciencia, la geografía, la sostenibilidad y la ética a través de la investigación y el juego.","Promueve la protección y el cuidado colectivo del medio ambiente."]} },
+  { id:"patterns", color:"#ffc105", name:{en:"Patterns, Phenomena, How Things Work", es:"Patrones, fenómenos, cómo funcionan las cosas"}, description:{en:"Children investigate movement, transformation, and cause-and-effect, developing scientific thinking and curiosity about the world's systems.", es:"Los niños investigan el movimiento, la transformación y la relación causa-efecto, desarrollando el pensamiento científico y la curiosidad sobre los sistemas del mundo."}, outcomes:{en:["Builds persistence, curiosity, and emotional regulation through exploration","Connects scientific thinking, math, and technology in playful, hands-on ways","Introduces children to real-world systems, objects, and collaborative problem-solving"], es:["Desarrolla la perseverancia, la curiosidad y la regulación emocional a través de la exploración","Conecta el pensamiento científico, las matemáticas y la tecnología de forma lúdica y práctica","Introduce a los niños a los sistemas y objetos del mundo real y a la resolución colaborativa de problemas"]} },
+  { id:"design", color:"#55b62d", name:{en:"Design & Creative Expression", es:"Diseño y expresión creativa"}, description:{en:"Children explore and express ideas and emotions through art, design, movement, and media, using a variety of tools, materials, languages, and found objects.", es:"Los niños exploran y expresan ideas y emociones a través del arte, el diseño, el movimiento y los medios audiovisuales, utilizando una variedad de herramientas, materiales, lenguajes y objetos encontrados."}, outcomes:{en:["Promotes emotional and personal expression","Uses open-ended creative exploration to explore different ideas, concepts, and subjects","Facilitates shared creation and cultural exchange"], es:["Promueve la expresión emocional y personal","Utiliza la exploración creativa abierta para explorar diferentes ideas, conceptos y temas","Facilita la creación compartida y el intercambio cultural"]} },
+  { id:"construction", color:"#953eea", name:{en:"Construction & Invention", es:"Construcción e invención"}, description:{en:"Children tinker, build, and imagine, exploring tools, materials, and technologies to solve problems and bring ideas to life.", es:"Los niños experimentan, construyen e imaginan, explorando herramientas, materiales y tecnologías para resolver problemas y dar vida a sus ideas."}, outcomes:{en:["Fosters agency, confidence, and emotional investment in building and problem-solving","Integrates STEM, design thinking, and creative play through hands-on exploration","Encourages collaboration, negotiation, and shared understanding"], es:["Fomenta la autonomía, la confianza y la implicación emocional en la construcción y la resolución de problemas","Integra las disciplinas STEM, el pensamiento de diseño y el juego creativo a través de la exploración práctica","Promueve la colaboración, la negociación y la comprensión mutua"]} },
+  { id:"communities", color:"#ec7041", name:{en:"Communities & Culture", es:"Comunidades y cultura"}, description:{en:"Children connect with people, places, and traditions, building empathy, sharing knowledge, and participating in the life of the community.", es:"Los niños se conectan con personas, lugares y tradiciones, desarrollando empatía, compartiendo conocimientos y participando en la vida de la comunidad."}, outcomes:{en:["Deepens empathy, belonging, and understanding of ourselves and others","Integrates social studies, history, and language through inquiry and role play","Encourages participation in cultural life, shared practices, and local communities"], es:["Profundiza la empatía, el sentido de pertenencia y la comprensión de nosotros mismos y de los demás","Integra estudios sociales, historia y lenguaje a través de la investigación y el juego de roles","Fomenta la participación en la vida cultural, las prácticas compartidas y las comunidades locales"]} },
+  { id:"storytelling", color:"#c63483", name:{en:"Storytelling & Imagination", es:"Narración e imaginación"}, description:{en:"", es:""} }
+];
+const PROJECTS = [
+
+  {
+    id: "how-things-move",
+    area: "patterns",
+    name: { en: "How Things Move", es: "Cómo se mueven las cosas" },
+    description: {
+      en: "Explore different forms of transportation by experimenting with wheels, ramps, tracks, and other components of moving vehicles. Together we investigate speed, direction, and the forces that make cars, trains, and other moving things go.",
+      es: "Explora diferentes formas de movimiento experimentando con ruedas, rampas, orugas y otros componentes de vehículos en movimiento. Juntos, investigaremos la velocidad, la dirección y las fuerzas que hacen que los coches, trenes y otros objetos en movimiento se muevan."
+    },
+    drivingQuestions: {
+      en: ["What are forces?", "How do slopes and ramps affect speed?", "Can shapes change how objects move?", "How fast can a toy car go?", "How do cars, buses, and trains move?"],
+      es: ["¿Qué son las fuerzas?", "¿Cómo afectan las pendientes y las rampas a la velocidad?", "¿Pueden las formas cambiar cómo se mueven los objetos?", "¿A qué velocidad puede ir un coche de juguete?", "¿Cómo se mueven los coches, autobuses y trenes?"]
+    },
+    activities: [
+      {
+        title: { en: "Race Tracks with Loops", es: "Circuitos de carreras con bucles" },
+        ages: { en: "2–5 years", es: "2–5 años" },
+        younger: { en: "Use pre-built tracks and focus on releasing the cars and having children watch them move. Keep words simple: go, fast, stop.", es: "Usa pistas preconstruidas y céntrate en soltar los coches y en que los niños los vean moverse. Mantén las palabras sencillas: vamos, rápido, para." },
+        resources: { en: ["Toy cars", "Plastic or cardboard race track pieces", "Tape or other safe materials", "Floor space or low table"], es: ["Coches de juguete", "Piezas de pista de carreras de plástico o cartón", "Cinta u otros materiales seguros", "Espacio en el suelo o mesa baja"] },
+        goals: { en: "Explore speed, direction, momentum, and route planning; understand movement through play; encourage problem-solving and experimentation; develop early engineering thinking.", es: "Explorar la velocidad, la dirección, el impulso y la planificación de rutas; comprender el movimiento a través del juego; fomentar la resolución de problemas y la experimentación; desarrollar el pensamiento temprano de ingeniería." },
+        steps: {
+          en: ["Provide Hot Wheels–style tracks with straight paths, curves, and loops.", "Invite children to design and build their own race tracks.", "Test the cars and observe what happens at curves and loops.", "Connect to Medellín’s roads and bridges that curve around the mountains. Consider the tunnels and how adding more affects families’ travel time.", "Discussion questions: “Where does the car go faster or slower, and why?” “What happens on the loop?” “What happens on curves?”"],
+          es: ["Proporciona pistas al estilo Hot Wheels, con tramos rectos, curvas y bucles.", "Invita a los niños a diseñar y construir sus propios circuitos de carreras.", "Prueba los coches y observa qué pasa en las curvas y en los bucles.", "Conecta con las carreteras y los puentes de Medellín que rodean las montañas. Piensa en los túneles y en cómo añadir más afecta a las familias y al tiempo de viaje.", "Preguntas de discusión: “¿Dónde va el coche más rápido o más lento, y por qué?” “¿Qué pasa en el bucle?” “¿Qué pasa en las curvas?”"]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: Collaborative experimentation and observation of movement through self-designed track setups.", "Constructionism: Building and testing track designs as artifacts.", "Play-Based Learning: Imaginative car play to explore speed, curves, and loops."],
+          es: ["Reggio Emilia: experimentación colaborativa y observación del movimiento mediante configuraciones de pista diseñadas por los propios niños.", "Construccionismo: construcción y prueba de diseños de pistas como artefactos.", "Aprendizaje Basado en el Juego: juego imaginativo con coches para explorar la velocidad, las curvas y los bucles."]
+        }
+      },
+      {
+        title: { en: "Rolling Shapes", es: "Formas rodantes" },
+        ages: { en: "1–5 years", es: "1–5 años" },
+        younger: { en: "Focus on rolling versus not rolling, using words like roll, slide, and stop.", es: "Concéntrate en rodar frente a no rodar, usando palabras como rodar, deslizar y parar." },
+        resources: { en: ["Cylinders, balls, cubes, discs, etc.", "Flat surface and adjustable ramp (cardboard)"], es: ["Cilindros, pelotas, cubos, discos, etc.", "Superficie plana y rampa ajustable (cartón)"] },
+        goals: { en: "Identify how shape affects movement; build early physics concepts; encourage curiosity and testing.", es: "Identificar cómo la forma afecta al movimiento; construir conceptos tempranos de física; fomentar la curiosidad y la experimentación." },
+        steps: {
+          en: ["Provide different shapes: tubes, balls, discs, cubes, etc.", "Ask children to predict which shapes will roll. Test each shape on a flat surface and on ramps of different steepness.", "Use the same ramp to roll different shapes. Time the movements by counting or singing.", "Encourage children to redesign the shapes and ramps using tape or cardboard.", "Compare which object reaches the bottom first.", "Discussion questions: “Why do some shapes roll and others stop?” “Which ones roll best?” “Do all circular shapes roll the same way?” “Does shape change how fast things move?”", "Connect to the wheels on bikes, buses, and cars."],
+          es: ["Proporciona formas diferentes: tubos, pelotas, discos, cubos, etc.", "Pide a los niños que predigan cuáles rodarán. Prueba cada forma sobre una superficie plana y en rampas de distinta inclinación.", "Usa la misma rampa para hacer rodar formas diferentes. Mide los tiempos contando o cantando.", "Anima a los niños a rediseñar las formas y las rampas con cinta o cartón.", "Compara qué objeto llega primero al fondo.", "Preguntas de discusión: “¿Por qué algunas formas ruedan y otras se detienen?” “¿Cuáles ruedan mejor?” “¿Todas las formas circulares ruedan igual?” “¿La forma cambia la velocidad con la que se mueven las cosas?”", "Conecta con las ruedas de bicicletas, autobuses y coches."]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: Emergent inquiry through prediction and testing; environment as the third teacher, with ramps and varied shapes as provocations.", "Montessori: Structured independence in experimenting with shapes and ramps; sequenced steps for observation and redesign.", "Constructionism: Hands-on learning by creating and modifying ramps and shapes to test hypotheses.", "Play-Based Learning: Joyful engagement in rolling, racing, and timing objects; active collaboration and iteration.", "Complementary Curriculum: Compelling materials (tubes, balls, discs), explicit presentation of challenges, responsive scaffolding during exploration.", "Nature-Based Connection: Link observations to real-world applications such as wheels on bikes and cars.", "Honoring Choice and Agency: Children choose which shapes to test and how to modify the ramps."],
+          es: ["Reggio Emilia: indagación emergente mediante predicciones y pruebas; el ambiente como tercer maestro, con rampas y formas variadas como provocaciones.", "Montessori: independencia estructurada al experimentar con formas y rampas; pasos secuenciados para observar y rediseñar.", "Construccionismo: aprendizaje práctico al crear y modificar rampas y formas para probar hipótesis.", "Aprendizaje Basado en el Juego: participación alegre al rodar, competir y cronometrar objetos; colaboración activa e iteración.", "Currículo Complementario: materiales atractivos (tubos, pelotas, discos), presentación explícita de los desafíos y andamiaje receptivo durante la exploración.", "Conexión con la Naturaleza: vincular las observaciones con aplicaciones reales, como las ruedas de bicicletas y coches.", "Respeto por la Elección y la Agencia: los niños eligen qué formas probar y cómo modificar las rampas."]
+        }
+      },
+      {
+        title: { en: "Exploring Forces: Push and Pull", es: "Explorando fuerzas: empujar y tirar" },
+        ages: { en: "1–5 years", es: "1–5 años" },
+        younger: { en: "Focus on body movement and keep things safe. Use simple action words: push, pull, move.", es: "Concéntrate en el movimiento corporal y mantén todo seguro. Usa palabras de acción sencillas: empujar, tirar, mover." },
+        resources: { en: ["Wagons or carts", "Large boxes", "Open space"], es: ["Carritos o carretas", "Cajas grandes", "Espacio abierto"] },
+        goals: { en: "Understand forces through body movement; develop gross motor skills; build cause-and-effect awareness; encourage cooperative play.", es: "Comprender las fuerzas a través del movimiento corporal; desarrollar habilidades motoras gruesas; construir la conciencia de causa y efecto; fomentar el juego cooperativo." },
+        steps: {
+          en: ["Introduce pushing and pulling with wagons, boxes, or carts.", "Connect several wagons together, or increase the number of students, to vary the force needed to move them.", "Compare pushing gently with pushing strongly.", "Connect to the metro and buses. Discussion questions: “How do long chains of train cars compare when they move?” “How do buses start, stop, and move in Medellín traffic?” “What happens when we push harder?”"],
+          es: ["Introduce empujar y tirar con carritos, cajas o carretas.", "Conecta varios vagones entre sí, o aumenta el número de niños, para variar la fuerza necesaria para moverlos.", "Compara empujar suavemente con empujar fuerte.", "Conecta con el metro y los autobuses. Preguntas de discusión: “¿Cómo se comparan las cadenas largas de vagones al moverse?” “¿Cómo arrancan, paran y se mueven los autobuses en el tráfico de Medellín?” “¿Qué pasa cuando empujamos más fuerte?”"]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: Emergent inquiry through real-life provocations (wagons, carts); environment as the third teacher, with open-ended materials.", "Montessori: Structured independence in experimenting with force; sequenced steps for observation and variation.", "Constructionism: Hands-on learning by connecting wagons and testing different forces.", "Play-Based Learning: Joyful engagement in pushing and pulling; active collaboration and role play.", "Complementary Curriculum: Compelling materials (wagons, ropes), explicit presentation, responsive scaffolding during exploration.", "Honoring Choice and Agency: Children choose how to vary force and connections."],
+          es: ["Reggio Emilia: indagación emergente mediante provocaciones reales (carritos, carretas); el ambiente como tercer maestro, con materiales abiertos.", "Montessori: independencia estructurada al experimentar con la fuerza; pasos secuenciados para observar y variar.", "Construccionismo: aprendizaje práctico al conectar carritos y probar distintas fuerzas.", "Aprendizaje Basado en el Juego: participación alegre al empujar y tirar; colaboración activa y juego de roles.", "Currículo Complementario: materiales atractivos (carritos, cuerdas), presentación explícita y andamiaje receptivo durante la exploración.", "Respeto por la Elección y la Agencia: los niños eligen cómo variar la fuerza y las conexiones."]
+        }
+      },
+      {
+        title: { en: "Choo Choo!", es: "¡Choo Choo!" },
+        ages: { en: "1–5 years", es: "1–5 años" },
+        younger: { en: "Keep things simple with circular tracks and open eyes. Use words like on, off, track, go, and stop.", es: "Mantén las cosas sencillas con vías circulares y ojos abiertos. Usa palabras como encendido, apagado, vía, vamos y para." },
+        resources: { en: ["Wooden or plastic dowels, or tape", "Floor or low table", "Music (optional)"], es: ["Varillas o cintas de madera o plástico", "Suelo o mesa baja", "Música (opcional)"] },
+        goals: { en: "Explore guided movement and direction; develop spatial awareness.", es: "Explorar el movimiento y la dirección guiados; desarrollar la conciencia espacial." },
+        steps: {
+          en: ["Build train tracks using wooden or plastic dowels or tape.", "Have students form trains by lining up, holding on to each other’s shoulders, and following the track. The first student is the “engine” and the last is the “caboose.”", "Have students try it with their eyes open and closed. Experiment with gaps or curves.", "Connect to the Medellín Metro and cable car systems.", "Discussion: “What helps the train stay on track?” “Is it easier or harder with more train cars?” “Is it easier or harder to go faster? Why?”"],
+          es: ["Construye vías de tren con varillas o cintas de madera o plástico.", "Pide a los niños que formen trenes poniéndose en fila, sujetándose de los hombros de quien va delante y siguiendo el recorrido de las vías. El primero es la “locomotora” y el último, el “furgón de cola”.", "Haz que lo prueben con los ojos abiertos y cerrados. Experimenta con huecos o curvas.", "Conecta con el Metro de Medellín y el sistema de teleféricos.", "Conversación: “¿Qué ayuda al tren a mantenerse en la vía?” “¿Es más fácil o más difícil con más vagones?” “¿Es más fácil o más difícil ir más rápido? ¿Por qué?”"]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: The environment as third teacher; tracks and props provoke inquiry and imaginative play.", "Waldorf: Rhythm and sensory-rich experience through movement and role play as trains.", "Play-Based Learning: Joyful collaboration in forming trains and experimenting with speed and curves.", "Montessori: Sequenced steps for building tracks and organizing movement.", "Individual Expression: Movement and sound as languages of learning."],
+          es: ["Reggio Emilia: el ambiente como tercer maestro; las vías y los accesorios provocan la indagación y el juego imaginativo.", "Waldorf: ritmo y experiencia sensorial rica a través del movimiento y el juego de roles como trenes.", "Aprendizaje Basado en el Juego: colaboración alegre al formar trenes y experimentar con la velocidad y las curvas.", "Montessori: pasos secuenciados para construir las vías y organizar el movimiento.", "Expresión Individual: el movimiento y el sonido como lenguajes de aprendizaje."]
+        }
+      },
+      {
+        title: { en: "Track the Treasure!", es: "¡Sigue la pista del tesoro!" },
+        ages: { en: "1–5 years", es: "1–5 años" },
+        younger: { en: "Keep things simple with reduced instructions. Make sure you know where all children are headed.", es: "Mantén las cosas sencillas con instrucciones reducidas. Asegúrate de saber hacia dónde va cada niño." },
+        resources: { en: ["Small “treasure” objects", "Floor arrows, picture cards, tape, or other ways to show directions", "Container for the treasure", "Open space (indoor or outdoor)"], es: ["Pequeños objetos “tesoro”", "Flechas en el suelo, tarjetas con imágenes, cinta u otras formas de mostrar direcciones", "Recipiente para el tesoro", "Espacio abierto (interior o exterior)"] },
+        goals: { en: "Connect instructions with movement; develop early sequencing and logical thinking; build listening and attention skills; serve as a precursor to programming by introducing foundational coding ideas through play.", es: "Relacionar las instrucciones con el movimiento; desarrollar secuencias tempranas y pensamiento lógico; fortalecer la escucha y la atención; servir como antecedente de la programación, introduciendo ideas básicas de codificación a través del juego." },
+        steps: {
+          en: ["Hide a small “treasure” (toy, shell, coin, or object) in a room or outdoor space. Using arrows, pictures, or verbal cues, create a simple path for students to follow.", "Clues can include a number of steps with instructions like “Go forward,” “Stop,” “Turn,” or “Jump.”", "Once the treasure is found, take turns giving and following directions, with one student as the leader.", "Connect to neighborhood or Medellín landmarks using streets, turns, and places.", "Discussion: “What happens if we change the order of the instructions?” “What other directions can we imagine?”"],
+          es: ["Esconde un pequeño “tesoro” (juguete, concha, moneda u objeto) en un salón o en un espacio al aire libre. Usando flechas, imágenes o pistas verbales, crea un camino sencillo para que los niños lo sigan.", "Las pistas pueden incluir una serie de pasos con instrucciones como “Avanza”, “Detente”, “Gira” o “Salta”.", "Cuando encuentren el tesoro, turnen para dar y seguir instrucciones, con un niño como líder.", "Conecta con puntos de referencia del barrio o de Medellín usando calles, giros y lugares conocidos.", "Conversación: “¿Qué pasa si cambiamos el orden de las instrucciones?” “¿Qué otras direcciones podemos imaginar?”"]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: Emergent inquiry through problem-solving and directional clues.", "Montessori: Structured independence in following and giving instructions.", "Play-Based Learning: Joyful engagement in treasure hunting and role play as leaders.", "Complementary Curriculum: Explicit presentation of clues with responsive scaffolding.", "Honoring Choice and Agency: Children create their own paths and clues."],
+          es: ["Reggio Emilia: indagación emergente mediante la resolución de problemas y las pistas de dirección.", "Montessori: independencia estructurada al seguir y dar instrucciones.", "Aprendizaje Basado en el Juego: participación alegre en la búsqueda del tesoro y en el juego de roles como líderes.", "Currículo Complementario: presentación explícita de las pistas con andamiaje receptivo.", "Respeto por la Elección y la Agencia: los niños crean sus propios caminos y pistas."]
+        }
+      },
+      {
+        title: { en: "Traffic Jam", es: "Atascos" },
+        ages: { en: "1–5 years", es: "1–5 años" },
+        younger: { en: "Simplify the traffic patterns so children can follow them with reduced instructions. Make sure you know where all children are headed.", es: "Simplifica los patrones de tráfico para que los niños puedan seguirlos con menos instrucciones. Asegúrate de saber hacia dónde va cada niño." },
+        resources: { en: ["Tape or chalk", "Cardboard or paper traffic signs", "Toy vehicles (optional)"], es: ["Cinta adhesiva o tiza", "Señales de tráfico de cartón o papel", "Vehículos de juguete (opcional)"] },
+        goals: { en: "Explore direction and control; understand start and stop motion and its impact on others; build social awareness and cooperation; connect movement to real-life systems.", es: "Explorar la dirección y el control; comprender el movimiento de arranque y parada y su efecto en los demás; fomentar la conciencia social y la cooperación; conectar el movimiento con sistemas de la vida real." },
+        steps: {
+          en: ["Create a simple grid of “streets” on the floor using tape or chalk (outside works well).", "Add signs (stop, turn, slow down) and traffic lights to give the grid flow. Paper can be used for all of these.", "Invite children to move as vehicles along the roads: cars, bikes, buses, etc. They must follow the established “rules of the road.”", "Introduce stopping, starting, and turning. Simulate traffic by varying how often children start and stop. (This works well when students move in a circle.)", "Discussion: “What happens when we stop?” “How does this affect others on the road?”"],
+          es: ["Crea una cuadrícula sencilla de “calles” en el suelo con cinta o tiza (al aire libre funciona bien).", "Añade señales (alto, giro, reducir velocidad) y semáforos para darle fluidez a la cuadrícula. Se puede usar papel para todos ellos.", "Invita a los niños a moverse como vehículos por las calles: coches, bicicletas, autobuses, etc. Deben seguir las “reglas de la carretera” establecidas.", "Introduce las ideas de detenerse, arrancar y girar. Simula el tráfico variando la frecuencia con la que los niños arrancan y se detienen. (Funciona muy bien cuando los niños se mueven en círculo.)", "Conversación: “¿Qué pasa cuando nos detenemos?” “¿Cómo afecta esto a los demás en la carretera?”"]
+        },
+        pedagogy: {
+          en: ["Reggio Emilia: Encourages discussion, collaboration, and understanding of how individual actions affect group movement.", "Montessori: Builds practical life skills such as self-regulation, turn-taking, and spatial navigation.", "Play-Based Learning: Uses imaginative vehicle play to explore rules, direction, and the flow of movement.", "SEL: Builds social awareness, empathy, and cooperative rule-following.", "Complementary Curriculum: Compelling materials (signs, lights), explicit presentation, responsive scaffolding during play.", "Individual Expression: Movement and choice of vehicle roles as languages of learning."],
+          es: ["Reggio Emilia: fomenta la conversación, la colaboración y la comprensión de cómo las acciones individuales afectan el movimiento del grupo.", "Montessori: desarrolla habilidades prácticas de vida como la autorregulación, la espera de turnos y la navegación espacial.", "Aprendizaje Basado en el Juego: usa el juego imaginativo con vehículos para explorar reglas, dirección y flujo del movimiento.", "SEL (aprendizaje social y emocional): desarrolla la conciencia social, la empatía y el seguimiento cooperativo de reglas.", "Currículo Complementario: materiales atractivos (señales, luces), presentación explícita y andamiaje receptivo durante el juego.", "Expresión Individual: el movimiento y la elección de roles de vehículos como lenguajes de aprendizaje."]
+        }
+      }
+    ]
+  }
+];
+
+
+const AREAS = AREAS_BASE.map(a => {
+  const upd = (window.AREA_UPDATES && window.AREA_UPDATES[a.id]) || {};
+  return {
+    ...a,
+    ...upd,
+    projects: [...PROJECTS, ...(window.EXTRA_PROJECTS || []), ...(window.STORY_PROJECTS || [])]
+      .filter(p => p.area === a.id)
+  };
+});
+
+/* ----- Rendering code (unchanged from your current index.html) ----- */
+let lang = localStorage.getItem("catalog-lang") || "en";
+const t = (obj) => (obj && (obj[lang] || obj.en)) || "";
+const ui = (k) => UI[lang][k];
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const built = (a) => a.projects.filter(p => p.activities.length > 0).length;
+
+function pedagogyList(input) {
+  let items;
+  if (Array.isArray(input)) {
+    items = input;
+  } else {
+    items = String(input)
+      .split(/\.\s+(?=[A-ZÁÉÍÓÚÑ])/)
+      .map(s => s.replace(/\.$/, "").trim())
+      .filter(Boolean);
+  }
+  return `<ul class="pedagogy-list">${items.map(s => {
+    const i = s.indexOf(": ");
+    return i > 0
+      ? `<li><strong>${esc(s.slice(0, i))}</strong>: ${esc(s.slice(i + 2))}</li>`
+      : `<li>${esc(s)}</li>`;
+  }).join("")}</ul>`;
+}
+
+function renderChrome() {
+  document.documentElement.lang = lang;
+  document.getElementById("site-title").textContent = UI[lang].title;
+  document.getElementById("nav-areas-label").textContent = ui("areas");
+  document.getElementById("search").placeholder = ui("searchPh");
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+}
+
+function renderNav(activeArea) {
+  document.getElementById("nav-list").innerHTML = AREAS.map(a => `
+    <li><a href="#/${a.id}" class="${a.id === activeArea ? "active" : ""}" style="--accent:${a.color}">
+      <span class="dot"></span>
+      <span>${esc(t(a.name))}${built(a) === 0 ? `<span class="pending">${esc(ui("pending"))}</span>` : ""}</span>
+    </a></li>`).join("");
+}
+
+function home() {
+  renderNav(null);
+  const cards = AREAS.map((a, i) => {
+    const n = a.projects.length;
+    const descText = t(a.description) || ui("descPending");
+    return `
+      <a class="area-card ${built(a) === 0 ? "pending" : ""}" href="#/${a.id}" style="--accent:${a.color}">
+        <span class="num">${String(i + 1).padStart(2, "0")}</span>
+        <h3>${esc(t(a.name))}</h3>
+        <div class="name-alt">${esc(lang === "en" ? a.name.es : a.name.en)}</div>
+        <p>${esc(descText)}</p>
+        <div class="foot">${esc(ui("projectCount")(n))} · ${esc(ui("builtCount")(built(a), n))}</div>
+      </a>`;
+  }).join("");
+  document.getElementById("main").innerHTML = `
+    <h2 class="page">${esc(ui("areas"))}</h2>
+    <p class="sub">${esc(ui("homeSub"))}</p>
+    <div class="area-grid">${cards}</div>`;
+}
+
+function areaPage(area) {
+  renderNav(area.id);
+  const projects = area.projects.map(p => {
+    const n = p.activities.length;
+    const future = !!p.future;
+    const countText = future ? ui("forFuture") : (n ? ui("activityCount")(n) : ui("pending"));
+    return `
+    <a class="card ${future || n === 0 ? "future" : ""}" href="#/${area.id}/${p.id}" style="--accent:${area.color}">
+      <h3>${esc(t(p.name))}</h3>
+      <p>${esc(t(p.description)).slice(0,160)}${t(p.description).length > 160 ? "…" : ""}</p>
+      <p class="count">${esc(countText)}</p>
+    </a>`;
+  }).join("");
+  const outcomes = area.outcomes ? `
+    <section class="block">
+      <h3>${esc(ui("outcomes"))}</h3>
+      <ul class="outcomes">${t(area.outcomes).map(o => `<li>${esc(o)}</li>`).join("")}</ul>
+    </section>` : "";
+  document.getElementById("main").innerHTML = `
+    <div class="crumb"><a href="#/">${esc(ui("home"))}</a> / ${esc(t(area.name))}</div>
+    <h2 class="page">${esc(t(area.name))}</h2>
+    ${t(area.description) ? `<p class="sub">${esc(t(area.description))}</p>` : `<div class="note">${esc(ui("pending"))}</div>`}
+    ${outcomes}
+    <section class="block">
+      <h3>${esc(ui("projects"))}</h3>
+      <div class="card-grid">${projects || `<p class="empty">${esc(ui("pending"))}</p>`}</div>
+    </section>`;
+}
+
+function projectPage(area, p) {
+  renderNav(area.id);
+  const acts = p.activities.map(a => `
+    <div class="activity" style="--accent:${area.color}">
+      <h4>${esc(t(a.title))}</h4>
+      <div class="meta"><strong>${esc(ui("ages"))}:</strong> ${esc(t(a.ages))}</div>
+      <div class="younger"><strong>${esc(ui("younger"))}:</strong> ${esc(t(a.younger))}</div>
+      <div class="label">${esc(ui("resources"))}</div>
+      <ul class="res">${t(a.resources).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="label">${esc(ui("goals"))}</div>
+      <div>${esc(t(a.goals))}</div>
+      <div class="label">${esc(ui("steps"))}</div>
+      <ol>${t(a.steps).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="pedagogy">
+        <div class="label">${esc(ui("pedagogy"))}</div>
+        ${pedagogyList(t(a.pedagogy))}
+      </div>
+    </div>`).join("");
+  const dq = p.drivingQuestions ? `
+    <section class="block">
+      <h3>${esc(ui("driving"))}</h3>
+      <ul class="dq">${t(p.drivingQuestions).map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+    </section>` : "";
+  const emptyNote = p.future ? ui("forFuturePage") : ui("projectPending");
+  document.getElementById("main").innerHTML = `
+    <div class="crumb"><a href="#/">${esc(ui("home"))}</a> / <a href="#/${area.id}">${esc(t(area.name))}</a> / ${esc(t(p.name))}</div>
+    <h2 class="page">${esc(t(p.name))}</h2>
+    <p class="sub">${esc(t(p.description))}</p>
+    ${dq}
+    <section class="block">
+      <h3>${esc(ui("activities"))}${p.activities.length ? ` (${p.activities.length})` : ""}</h3>
+      ${acts || `<div class="note">${esc(emptyNote)}</div>`}
+    </section>`;
+}
+
+function searchResults(q) {
+  renderNav(null);
+  const term = q.toLowerCase();
+  const hits = [];
+  AREAS.forEach(a => a.projects.forEach(p => {
+    const blob = [t(p.name), t(p.description), ...(p.drivingQuestions ? t(p.drivingQuestions) : []),
+      ...p.activities.map(x => t(x.title))].join(" ").toLowerCase();
+    if (blob.includes(term)) hits.push({a, p});
+  }));
+  document.getElementById("main").innerHTML = `
+    <h2 class="page">${esc(ui("results"))}: “${esc(q)}”</h2>
+    <div class="card-grid">${hits.length ? hits.map(({a,p}) => `
+      <a class="card ${p.future ? "future" : ""}" href="#/${a.id}/${p.id}" style="--accent:${a.color}">
+        <h3>${esc(t(p.name))}</h3>
+        <p>${esc(t(a.name))}</p>
+        ${p.future ? `<p class="count">${esc(ui("forFuture"))}</p>` : ""}
+      </a>`).join("") : `<p class="empty">${esc(ui("none"))}</p>`}</div>`;
+}
+
+function route() {
+  renderChrome();
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const area = AREAS.find(a => a.id === parts[0]);
+  if (!parts.length || !area) return home();
+  if (parts.length === 1) return areaPage(area);
+  const project = area.projects.find(p => p.id === parts[1]);
+  return project ? projectPage(area, project) : areaPage(area);
+}
+
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  localStorage.setItem("catalog-lang", lang);
+  route();
+}));
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  if (q.length < 2) return route();
+  renderChrome();
+  searchResults(q);
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+<script src="../hub-language.js"></script></body>
+</html>
