@@ -1,0 +1,3 @@
+# Netlify publishes the website from the dist folder.
+[build]
+  publish = "dist"

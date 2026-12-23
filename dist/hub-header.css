@@ -19,6 +19,7 @@
 @font-face { font-family:HubHeaderInter; src:url('./assets/framerusercontent.com/assets/syRNPWzAMIrcJ3wIlPIP43KjQs.woff2') format('woff2'); font-weight:700; font-display:swap; }
 .hub-top, .hub-top-brand, .hub-top-nav a, .hub-language button { font-family:HubHeaderInter,Arial,sans-serif; }
 .hub-top-brand, .hub-top-nav a { font-weight:700; }
+.hub-top-nav { letter-spacing:-.4px; }
 .hub-language button { border-radius:999px; padding:7px 13px; }
 
 .hub-top-nav a:hover,.hub-top-nav a[aria-current=page] { text-decoration-color:#ed1b2f; text-decoration-thickness:3px; }
