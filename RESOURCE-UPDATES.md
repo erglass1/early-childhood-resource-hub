@@ -23,3 +23,9 @@ The spreadsheet contains Instructions, Curriculum, PD, and Site Visits. Curricul
 Private GitHub links require the visitor to have access to the repository. To make a document available through the Site itself, the editor must obtain the file using an authorized method and add it to the Site deployment; that increases deployment size. The available GitHub connector may not download binary files. If a file cannot be obtained, ask for an accessible copy rather than publishing a broken link. For larger files, consider a separate approved file host with permissions appropriate for the Site audience.
 
 The sheet and GitHub are not connected live to the Site. A spreadsheet edit or GitHub upload alone does not update the published Site.
+
+## Edits made in Netlify
+
+Edits that Netlify agent runs made directly in `dist` were not saved. Pages edited there are kept in `page-updates` instead, at the same path they have in `dist`. When Netlify publishes, each one replaces the page at that path in `dist`.
+
+`page-updates/whitepaper/index.html` is therefore the current white paper page. Make changes to that page there; changes to `dist/whitepaper/index.html` do not appear on the Netlify site.
