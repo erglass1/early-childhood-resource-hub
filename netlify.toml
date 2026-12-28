@@ -1,3 +1,5 @@
 # Netlify publishes the website from the dist folder.
+# Pages in page-updates replace the page at the same path in dist.
 [build]
+  command = "cp -R page-updates/. dist/"
   publish = "dist"
